@@ -1,16 +1,40 @@
-# React + Vite
+﻿# English AI — Speaking English
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+PWA (Progressive Web App) para ensino simplificado de inglês, com exercícios
+interativos de gramática e conversação, ditado com áudio e avaliação de
+pronúncia por IA (Google Gemini).
 
-Currently, two official plugins are available:
+## Links rápidos
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Produção: https://speaking-english-psi.vercel.app
+- Repositório: https://github.com/marcimo2018-stack/speaking.english (branch main)
+- Documentação completa: docs/DOCUMENTACAO-TECNICA.md
 
-## React Compiler
+## Rodar localmente
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+    npm install
+    npm run dev
 
-## Expanding the Oxlint configuration
+## Build de produção
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+    npm run build
+    npm run preview
+
+## Arquitetura em uma linha
+
+Vercel (frontend React/PWA) + Supabase (Postgres + Auth + RLS) + Google Gemini (pronúncia)
+
+## Status atual
+
+- [x] PWA instalável com atualização automática (autoUpdate)
+- [x] Login por e-mail/senha e modo visitante
+- [x] 4 módulos, 8 lições e 24 exercícios no banco
+- [x] 3 tipos de exercício: drag_drop, dictation, pronunciation
+- [x] Gamificação: XP, nível, sequência de dias e progresso
+- [ ] Tela de estatísticas e conquistas (próximo passo - Bloco 6 de código)
+- [ ] Chave da Gemini protegida via Supabase Edge Function (próximo passo)
+
+## Regra de ouro
+
+Código/interface atualiza com git push (Vercel publica sozinho).
+Conteúdo pedagógico atualiza com SQL no Supabase (sem deploy).
