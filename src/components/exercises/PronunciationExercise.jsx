@@ -1,12 +1,12 @@
-import { useEffect, useRef, useState } from 'react';
+﻿import { useEffect, useRef, useState } from 'react';
 import {
   Mic,
-  Square,
   Volume2,
   Clock,
   ArrowRight,
   RefreshCcw,
-  Loader2
+  Loader2,
+  Hand
 } from 'lucide-react';
 import { Button, Card, Badge, Alert } from '../ui.jsx';
 import { playResultSound } from '../../lib/utils.js';
@@ -23,28 +23,34 @@ export default function PronunciationExercise({ exercise, onFinish }) {
   const [status, setStatus] = useState('idle');
   const [error, setError] = useState('');
   const [result, setResult] = useState(null);
+  const [seconds, setSeconds] = useState(0);
 
   const recorderRef = useRef(null);
   const handledRef = useRef(false);
+  const pressingRef = useRef(false);
   const mountedRef = useRef(true);
+  const timerRef = useRef(null);
 
   useEffect(() => {
     mountedRef.current = true;
 
     return () => {
       mountedRef.current = false;
+      pressingRef.current = false;
+      clearInterval(timerRef.current);
       stopSpeaking();
 
-      if (recorderRef.current && !handledRef.current) {
+      if (recorderRef.current) {
         recorderRef.current.stop().catch(() => {});
       }
     };
   }, []);
 
-  async function processBlob(blob) {
+  async function handleBlob(blob) {
     if (handledRef.current || !mountedRef.current) return;
 
     handledRef.current = true;
+    clearInterval(timerRef.current);
     setStatus('evaluating');
 
     const evaluation = await evaluatePronunciation({
@@ -55,24 +61,41 @@ export default function PronunciationExercise({ exercise, onFinish }) {
 
     if (!mountedRef.current) return;
 
+    if (!evaluation.ok) {
+      setError(evaluation.error ?? 'Não foi possível avaliar o áudio.');
+      setResult(null);
+      setStatus('idle');
+      return;
+    }
+
     setResult(evaluation);
     setStatus('result');
-
-    if (evaluation.ok) {
-      playResultSound(evaluation.score >= 70);
-    }
+    playResultSound(evaluation.score >= 70);
   }
 
-  async function startRecording() {
+  async function beginRecording(event) {
+    event?.preventDefault?.();
+
+    if (status === 'recording' || status === 'evaluating' || status === 'preparing') return;
+
+    if (event?.currentTarget?.setPointerCapture && event.pointerId !== undefined) {
+      try {
+        event.currentTarget.setPointerCapture(event.pointerId);
+      } catch {
+        // ignora
+      }
+    }
+
+    stopSpeaking();
     setError('');
     setResult(null);
+    setSeconds(0);
     handledRef.current = false;
-    setStatus('recording');
+    pressingRef.current = true;
+    setStatus('preparing');
 
     try {
-      const recorder = await startAudioRecorder({
-        maxDurationMs: 15000
-      });
+      const recorder = await startAudioRecorder({ maxDurationMs: 15000 });
 
       if (!mountedRef.current) {
         recorder.stop().catch(() => {});
@@ -81,36 +104,59 @@ export default function PronunciationExercise({ exercise, onFinish }) {
 
       recorderRef.current = recorder;
 
+      if (!pressingRef.current) {
+        handledRef.current = true;
+        recorder.stop().catch(() => {});
+        setStatus('idle');
+        setError('Segure o botão enquanto fala e solte para enviar.');
+        return;
+      }
+
+      setStatus('recording');
+
+      timerRef.current = setInterval(() => {
+        setSeconds((current) => current + 1);
+      }, 1000);
+
       recorder.blobPromise
-        .then(processBlob)
+        .then(handleBlob)
         .catch((recorderError) => {
           if (!mountedRef.current || handledRef.current) return;
-
           handledRef.current = true;
+          clearInterval(timerRef.current);
           setError(recorderError?.message ?? 'Falha na gravação.');
           setStatus('idle');
         });
     } catch (micError) {
+      pressingRef.current = false;
       if (!mountedRef.current) return;
-
-      setError(micError?.message ?? 'Não foi possível acessar o microfone.');
+      setError(micError?.message ?? 'Não foi possível acessar o microfone. Permita o uso do microfone.');
       setStatus('idle');
     }
   }
 
-  function stopRecording() {
+  function endRecording(event) {
+    event?.preventDefault?.();
+    pressingRef.current = false;
+
     if (recorderRef.current) {
       recorderRef.current.stop();
     }
   }
 
   function resetExercise() {
+    clearInterval(timerRef.current);
     setResult(null);
     setError('');
     setStatus('idle');
+    setSeconds(0);
     handledRef.current = false;
+    pressingRef.current = false;
     recorderRef.current = null;
   }
+
+  const recording = status === 'recording';
+  const busy = status === 'evaluating' || status === 'preparing';
 
   return (
     <Card className="p-5">
@@ -137,76 +183,72 @@ export default function PronunciationExercise({ exercise, onFinish }) {
         </Button>
       </div>
 
-      {error && (
-        <Alert variant="error" className="mt-5">
-          {error}
-        </Alert>
-      )}
+      {error && <Alert variant="error" className="mt-5">{error}</Alert>}
 
-      <div className="mt-6">
-        {status === 'idle' && (
-          <Button variant="danger" onClick={startRecording}>
-            <Mic size={18} />
-            Iniciar gravação
-          </Button>
-        )}
+      <div className="mt-6 flex flex-col items-center">
+        <button
+          onPointerDown={beginRecording}
+          onPointerUp={endRecording}
+          onPointerCancel={endRecording}
+          onPointerLeave={endRecording}
+          onContextMenu={(event) => event.preventDefault()}
+          disabled={busy}
+          className={
+            'flex h-28 w-28 touch-none select-none items-center justify-center rounded-full text-white shadow-lg transition disabled:opacity-60 ' +
+            (recording
+              ? 'scale-110 bg-gradient-to-br from-rose-500 to-red-600 animate-pulse'
+              : 'bg-gradient-to-br from-blue-600 to-violet-600')
+          }
+        >
+          {busy ? <Loader2 size={36} className="animate-spin" /> : <Mic size={36} />}
+        </button>
 
-        {status === 'recording' && (
-          <Button variant="danger" onClick={stopRecording}>
-            <Square size={18} />
-            Parar gravação
-          </Button>
-        )}
+        <p className="mt-4 text-center text-sm font-bold text-slate-700">
+          {status === 'preparing' && 'Preparando microfone...'}
+          {status === 'recording' && 'Gravando... solte para enviar (' + seconds + 's)'}
+          {status === 'evaluating' && 'Avaliando sua pronúncia...'}
+          {(status === 'idle' || status === 'result') && 'Segure o botão, fale e solte para enviar'}
+        </p>
 
-        {status === 'evaluating' && (
-          <div className="flex items-center gap-3 text-slate-600">
-            <Loader2 className="animate-spin" size={22} />
-            <p className="font-semibold">Avaliando pronúncia com IA...</p>
-          </div>
+        {(status === 'idle' || status === 'result') && (
+          <p className="mt-1 flex items-center gap-1 text-xs text-slate-400">
+            <Hand size={12} />
+            Mantenha pressionado enquanto fala
+          </p>
         )}
       </div>
 
       {status === 'result' && result && (
         <div className="mt-6 space-y-4">
-          {!result.ok ? (
-            <Alert variant="error">
-              {result.error || 'Não foi possível avaliar a pronúncia.'}
-            </Alert>
-          ) : (
-            <>
-              <div className="rounded-2xl bg-slate-50 p-4">
-                <p className="text-5xl font-extrabold text-slate-900">{result.score}%</p>
-                <p className="mt-2 text-sm font-semibold text-slate-600">
-                  {result.score >= 80
-                    ? 'Excelente pronúncia!'
-                    : result.score >= 60
-                      ? 'Boa pronúncia! Continue praticando.'
-                      : 'Vamos praticar mais um pouco.'}
-                </p>
-              </div>
+          <div className="rounded-2xl bg-slate-50 p-4">
+            <p className="text-5xl font-extrabold text-slate-900">{result.score}%</p>
+            <p className="mt-2 text-sm font-semibold text-slate-600">
+              {result.score >= 80
+                ? 'Excelente pronúncia!'
+                : result.score >= 60
+                  ? 'Boa pronúncia! Continue praticando.'
+                  : 'Vamos praticar mais um pouco.'}
+            </p>
+          </div>
 
-              <div className="rounded-2xl border border-slate-200 p-4">
-                <p className="text-sm font-bold text-slate-700">A IA compreendeu:</p>
-                <p className="mt-2 text-lg font-semibold text-slate-900">
-                  {result.transcript || 'Nenhuma fala identificada.'}
-                </p>
-              </div>
+          <div className="rounded-2xl border border-slate-200 p-4">
+            <p className="text-sm font-bold text-slate-700">A IA compreendeu:</p>
+            <p className="mt-2 text-lg font-semibold text-slate-900">
+              {result.transcript || 'Nenhuma fala identificada.'}
+            </p>
+          </div>
 
-              {result.feedback && (
-                <Alert variant="info">{result.feedback}</Alert>
-              )}
+          {result.feedback && <Alert variant="info">{result.feedback}</Alert>}
 
-              {result.tips?.length > 0 && (
-                <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4">
-                  <p className="text-sm font-bold text-amber-900">Dicas para melhorar</p>
-                  <ul className="mt-2 list-disc pl-5 text-sm text-amber-900">
-                    {result.tips.map((tip, index) => (
-                      <li key={`${tip}-${index}`}>{tip}</li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-            </>
+          {result.tips?.length > 0 && (
+            <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4">
+              <p className="text-sm font-bold text-amber-900">Dicas para melhorar</p>
+              <ul className="mt-2 list-disc pl-5 text-sm text-amber-900">
+                {result.tips.map((tip, index) => (
+                  <li key={index}>{tip}</li>
+                ))}
+              </ul>
+            </div>
           )}
         </div>
       )}

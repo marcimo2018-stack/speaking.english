@@ -1,4 +1,4 @@
-import { supabase } from './supabase.js';
+﻿import { supabase } from './supabase.js';
 
 function clampScore(value) {
   const score = Number.parseInt(value, 10);
@@ -6,10 +6,8 @@ function clampScore(value) {
   return Math.max(0, Math.min(100, score));
 }
 
-async function blobToBase64(blob) {
-  const arrayBuffer = await blob.arrayBuffer();
-  const bytes = new Uint8Array(arrayBuffer);
-
+function arrayBufferToBase64(buffer) {
+  const bytes = new Uint8Array(buffer);
   let binary = '';
   const chunkSize = 0x8000;
 
@@ -18,6 +16,78 @@ async function blobToBase64(blob) {
   }
 
   return btoa(binary);
+}
+
+function encodeWav(samples, sampleRate) {
+  const buffer = new ArrayBuffer(44 + samples.length * 2);
+  const view = new DataView(buffer);
+
+  const writeString = (offset, text) => {
+    for (let i = 0; i < text.length; i += 1) {
+      view.setUint8(offset + i, text.charCodeAt(i));
+    }
+  };
+
+  writeString(0, 'RIFF');
+  view.setUint32(4, 36 + samples.length * 2, true);
+  writeString(8, 'WAVE');
+  writeString(12, 'fmt ');
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, 1, true);
+  view.setUint32(24, sampleRate, true);
+  view.setUint32(28, sampleRate * 2, true);
+  view.setUint16(32, 2, true);
+  view.setUint16(34, 16, true);
+  writeString(36, 'data');
+  view.setUint32(40, samples.length * 2, true);
+
+  let offset = 44;
+
+  for (let i = 0; i < samples.length; i += 1) {
+    const sample = Math.max(-1, Math.min(1, samples[i]));
+    view.setInt16(offset, sample < 0 ? sample * 0x8000 : sample * 0x7fff, true);
+    offset += 2;
+  }
+
+  return buffer;
+}
+
+async function blobToWav(blob) {
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  const OfflineCtx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+
+  if (!AudioCtx || !OfflineCtx) {
+    throw new Error('Este navegador não suporta conversão de áudio.');
+  }
+
+  const arrayBuffer = await blob.arrayBuffer();
+  const context = new AudioCtx();
+
+  let audioBuffer;
+
+  try {
+    audioBuffer = await context.decodeAudioData(arrayBuffer.slice(0));
+  } finally {
+    if (context.close) context.close();
+  }
+
+  const sampleRate = 16000;
+  const frames = Math.max(1, Math.ceil(audioBuffer.duration * sampleRate));
+  const offline = new OfflineCtx(1, frames, sampleRate);
+
+  const source = offline.createBufferSource();
+  source.buffer = audioBuffer;
+  source.connect(offline.destination);
+  source.start(0);
+
+  const rendered = await offline.startRendering();
+  const samples = rendered.getChannelData(0);
+
+  return {
+    base64: arrayBufferToBase64(encodeWav(samples, sampleRate)),
+    duration: audioBuffer.duration
+  };
 }
 
 async function extractFunctionError(error, fallback) {
@@ -61,9 +131,7 @@ export function speakEnglish(text, { rate = 1, onEnd } = {}) {
     voices.find((voice) => voice.lang === 'en-US') ||
     voices[0];
 
-  if (preferredVoice) {
-    utterance.voice = preferredVoice;
-  }
+  if (preferredVoice) utterance.voice = preferredVoice;
 
   if (onEnd) {
     utterance.onend = onEnd;
@@ -74,30 +142,35 @@ export function speakEnglish(text, { rate = 1, onEnd } = {}) {
 }
 
 export function stopSpeaking() {
-  if ('speechSynthesis' in window) {
-    window.speechSynthesis.cancel();
-  }
+  if ('speechSynthesis' in window) window.speechSynthesis.cancel();
 }
 
-export async function startAudioRecorder({ maxDurationMs = 20000 } = {}) {
+export async function startAudioRecorder({ maxDurationMs = 15000 } = {}) {
   if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
     throw new Error('Gravação de áudio não suportada neste navegador.');
   }
 
-  const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  const stream = await navigator.mediaDevices.getUserMedia({
+    audio: {
+      channelCount: 1,
+      echoCancellation: true,
+      noiseSuppression: true,
+      autoGainControl: true
+    }
+  });
 
-  const mimeTypeCandidates = [
+  const candidates = [
     'audio/webm;codecs=opus',
     'audio/webm',
     'audio/mp4',
     'audio/ogg;codecs=opus'
   ];
 
-  const mimeType =
-    mimeTypeCandidates.find((type) => MediaRecorder.isTypeSupported?.(type)) ?? '';
+  const mimeType = candidates.find((type) => MediaRecorder.isTypeSupported?.(type)) ?? '';
 
   const recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
   const chunks = [];
+
   let timeoutId;
   let resolveBlob;
   let rejectBlob;
@@ -130,7 +203,7 @@ export async function startAudioRecorder({ maxDurationMs = 20000 } = {}) {
     if (recorder.state !== 'inactive') recorder.stop();
   }, maxDurationMs);
 
-  recorder.start(250);
+  recorder.start(200);
 
   return {
     mimeType: mimeType || 'audio/webm',
@@ -147,19 +220,33 @@ export async function evaluatePronunciation({
   expectedPhrase,
   translationHint = ''
 }) {
+  const empty = { ok: false, transcript: '', score: 0, feedback: '', tips: [] };
+
   if (!supabase) {
-    return {
-      ok: false,
-      error: 'Supabase não configurado.',
-      transcript: '',
-      score: 0,
-      feedback: '',
-      tips: []
-    };
+    return { ...empty, error: 'Supabase não configurado.' };
+  }
+
+  if (!audioBlob || audioBlob.size < 1200) {
+    return { ...empty, error: 'Nenhuma fala capturada. Segure o botão e fale enquanto estiver pressionado.' };
   }
 
   try {
-    const audioBase64 = await blobToBase64(audioBlob);
+    let audioBase64;
+    let mimeType = 'audio/wav';
+    let duration = 0;
+
+    try {
+      const wav = await blobToWav(audioBlob);
+      audioBase64 = wav.base64;
+      duration = wav.duration;
+    } catch {
+      audioBase64 = arrayBufferToBase64(await audioBlob.arrayBuffer());
+      mimeType = audioBlob.type || 'audio/webm';
+    }
+
+    if (duration && duration < 0.4) {
+      return { ...empty, error: 'Áudio muito curto. Segure o botão e fale a frase inteira.' };
+    }
 
     let cefrLevel = 'a1';
     try {
@@ -171,7 +258,7 @@ export async function evaluatePronunciation({
     const { data, error } = await supabase.functions.invoke('evaluate-pronunciation', {
       body: {
         audioBase64,
-        mimeType: audioBlob.type || 'audio/webm',
+        mimeType,
         expectedPhrase,
         translationHint,
         cefrLevel
@@ -179,8 +266,7 @@ export async function evaluatePronunciation({
     });
 
     if (error) {
-      const message = await extractFunctionError(error, 'Erro ao avaliar pronúncia.');
-      return { ok: false, error: message, transcript: '', score: 0, feedback: '', tips: [] };
+      return { ...empty, error: await extractFunctionError(error, 'Erro ao avaliar pronúncia.') };
     }
 
     return {
@@ -192,13 +278,6 @@ export async function evaluatePronunciation({
       error: data?.error
     };
   } catch (error) {
-    return {
-      ok: false,
-      error: error?.message ?? 'Erro ao avaliar a pronúncia.',
-      transcript: '',
-      score: 0,
-      feedback: '',
-      tips: []
-    };
+    return { ...empty, error: error?.message ?? 'Erro ao avaliar a pronúncia.' };
   }
 }
