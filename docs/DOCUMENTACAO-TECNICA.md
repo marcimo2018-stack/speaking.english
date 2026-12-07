@@ -1,9 +1,9 @@
 # DOCUMENTACAO TECNICA - ENGLISH AI
 
 Gerada automaticamente por scripts/atualizar-kit.ps1
-Data: 2026-12-07 18:02
+Data: 2026-12-07 18:21
 Branch: main
-Ultimo commit: dccce89 2026-12-07 Kit atualizado automaticamente em 2026-12-07 18:01
+Ultimo commit: fcacb4c 2026-12-07 Kit atualizado automaticamente em 2026-12-07 18:02
 
 # BASE DE CONHECIMENTO - ENGLISH AI
 
@@ -167,17 +167,24 @@ src\components\exercises\PronunciationExercise.jsx
 src\components\HomeScreen.jsx
 src\components\LessonScreen.jsx
 src\components\StatsScreen.jsx
+src\components\TutorScreen.jsx
 src\components\ui.jsx
 src\index.css
 src\lib
 src\lib\googleAI.js
 src\lib\supabase.js
+src\lib\tutor.js
 src\lib\utils.js
 src\main.jsx
 supabase
 supabase\002-modulos-3-e-4.sql
 supabase\003-fundacao-cefr.sql
 supabase\004-conteudo-a1-completo.sql
+supabase\functions
+supabase\functions\evaluate-pronunciation
+supabase\functions\evaluate-pronunciation\index.ts
+supabase\functions\tutor
+supabase\functions\tutor\index.ts
 supabase\TEMPLATE-novo-conteudo.sql
 vite.config.js
 
@@ -210,6 +217,7 @@ TEMPLATE-novo-conteudo.sql
 ANEXO E - HISTORICO GIT (ultimos 25 commits)
 ============================================================
 
+fcacb4c Kit atualizado automaticamente em 2026-12-07 18:02
 dccce89 Kit atualizado automaticamente em 2026-12-07 18:01
 e4ba8ce Kit atualizado automaticamente em 2026-12-07 18:01
 1470376 Bloco 11: conteudo A1 completo com input, estrutura e output
@@ -231,26 +239,27 @@ ANEXO F - ESTADO ATUAL E PROXIMAS TAREFAS
 # ESTADO DO PROJETO
 
 ## Tarefa atual
-- Bloco 12B: Tutor IA com Supabase Edge Function (proteger chave da Gemini).
+- Conteudo A2 completo ou dominio proprio.
 
 ## Concluido
 - Blocos 1 a 11 + SQL 001/003/004
-- Bloco 12A: tela de Estatisticas e Conquistas
+- Bloco 12A: Estatisticas e Conquistas
+- Bloco 12B: Tutor IA + pronuncia via Supabase Edge Functions
 
 ## Fila de proximas tarefas
-- Bloco 12B: Tutor IA com Edge Function
 - Conteudo A2 completo
 - Dominio proprio + Site URL/Redirects no Supabase Auth
 - Modulos B1/B2/C1/C2
 - Revisao espacada de exercicios errados
 - Testes automatizados
+- Remover VITE_GEMINI_API_KEY do frontend/Vercel (opcional, ja nao e usada)
 
 ## Avisos para a proxima IA
 - Supabase oficial = subdominio de VITE_SUPABASE_URL
 - Projeto lkaftlnzvehgtgfytawd esta ABANDONADO
+- Edge Functions publicadas: tutor e evaluate-pronunciation
+- Secret no servidor: GEMINI_API_KEY e GEMINI_MODEL
+- Tutor exige login; pronuncia funciona para visitante
+- googleAI.js nao usa mais chave Gemini no frontend
 - Dominio: media das ultimas 3 tentativas >= 80% por exercicio
-- Licoes travadas sequencialmente
-- Modulo 1 tem 10 licoes A1 com input_content e structure_content
-- Estatisticas em src/components/StatsScreen.jsx
-- computeTypeStats e computeAchievements em src/lib/utils.js
 

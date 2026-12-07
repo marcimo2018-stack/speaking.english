@@ -1,5 +1,13 @@
 ﻿import { useEffect, useMemo, useState } from 'react';
-import { GraduationCap, LogOut, Loader2, Flame, Zap, BarChart3 } from 'lucide-react';
+import {
+  GraduationCap,
+  LogOut,
+  Loader2,
+  Flame,
+  Zap,
+  BarChart3,
+  MessageSquare
+} from 'lucide-react';
 import {
   isSupabaseConfigured,
   getLearningPath,
@@ -18,6 +26,7 @@ import HomeScreen from './components/HomeScreen.jsx';
 import LessonScreen from './components/LessonScreen.jsx';
 import ExercisePlayer from './components/ExercisePlayer.jsx';
 import StatsScreen from './components/StatsScreen.jsx';
+import TutorScreen from './components/TutorScreen.jsx';
 import { Button, Alert } from './components/ui.jsx';
 import { computeStats } from './lib/utils.js';
 
@@ -44,8 +53,17 @@ function clearLocalProfile() {
     window.localStorage.removeItem('english_ai_guest_profile');
     window.localStorage.removeItem('english_ai_guest_progress');
     window.localStorage.removeItem('english_ai_learning_state');
+    window.localStorage.removeItem('english_ai_current_level');
   } catch {
     // silencioso
+  }
+}
+
+function storeCurrentLevel(level) {
+  try {
+    window.localStorage.setItem('english_ai_current_level', level || 'a1');
+  } catch {
+    // ignora
   }
 }
 
@@ -63,6 +81,7 @@ export default function App() {
   const [selectedLessonId, setSelectedLessonId] = useState(null);
   const [exerciseIndex, setExerciseIndex] = useState(null);
   const [showStats, setShowStats] = useState(false);
+  const [showTutor, setShowTutor] = useState(false);
 
   useEffect(() => {
     let unsubscribe;
@@ -118,6 +137,7 @@ export default function App() {
         setModules(learningPath);
         setProgressMap(progress);
         setLearningState(state);
+        storeCurrentLevel(state?.cefr_level);
       } catch (error) {
         setModulesError(error?.message ?? 'Erro ao carregar conteúdo.');
       } finally {
@@ -149,6 +169,7 @@ export default function App() {
   async function handlePlacementComplete(state) {
     const saved = await saveLearningState(profile, state);
     setLearningState(saved);
+    storeCurrentLevel(saved?.cefr_level);
   }
 
   async function handleSignOut() {
@@ -163,6 +184,7 @@ export default function App() {
     setSelectedLessonId(null);
     setExerciseIndex(null);
     setShowStats(false);
+    setShowTutor(false);
     setModules([]);
     setProgressMap({});
     setLearningState(null);
@@ -170,12 +192,14 @@ export default function App() {
 
   function handleSelectLesson(lessonId, index) {
     setShowStats(false);
+    setShowTutor(false);
     setSelectedLessonId(lessonId);
     setExerciseIndex(index ?? null);
   }
 
   function goHome() {
     setShowStats(false);
+    setShowTutor(false);
     setSelectedLessonId(null);
     setExerciseIndex(null);
   }
@@ -216,13 +240,8 @@ export default function App() {
             </span>
           </button>
 
-          <div className="flex items-center gap-2">
-            {learningState?.cefr_level && (
-              <span className="hidden sm:inline-flex items-center rounded-full bg-violet-50 px-3 py-1 text-xs font-bold uppercase text-violet-700">
-                {learningState.cefr_level}
-              </span>
-            )}
-            <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-600">
+          <div className="flex items-center gap-1">
+            <span className="hidden sm:inline-flex items-center gap-1 rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-600">
               <Flame size={14} />
               {stats.streak}
             </span>
@@ -230,7 +249,11 @@ export default function App() {
               <Zap size={14} />
               {stats.xp} XP
             </span>
-            <Button variant="ghost" size="sm" onClick={() => setShowStats(true)}>
+            <Button variant="ghost" size="sm" onClick={() => { setShowTutor(true); setShowStats(false); }}>
+              <MessageSquare size={16} />
+              <span className="hidden sm:inline">Tutor</span>
+            </Button>
+            <Button variant="ghost" size="sm" onClick={() => { setShowStats(true); setShowTutor(false); }}>
               <BarChart3 size={16} />
               <span className="hidden sm:inline">Estatísticas</span>
             </Button>
@@ -254,6 +277,15 @@ export default function App() {
           <Alert variant="error" className="mt-8">{modulesError}</Alert>
         ) : !learningState?.placement_completed ? (
           <PlacementScreen onComplete={handlePlacementComplete} />
+        ) : showTutor ? (
+          <TutorScreen
+            profile={profile}
+            learningState={learningState}
+            modules={modules}
+            progressMap={progressMap}
+            currentLesson={selectedLesson}
+            onBack={goHome}
+          />
         ) : showStats ? (
           <StatsScreen
             modules={modules}

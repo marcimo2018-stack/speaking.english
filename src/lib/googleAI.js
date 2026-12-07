@@ -1,15 +1,4 @@
-﻿import { GoogleGenAI } from '@google/genai';
-
-const apiKey = import.meta.env.VITE_GEMINI_API_KEY;
-const model = import.meta.env.VITE_GEMINI_MODEL || 'gemini-2.5-flash';
-
-export const isGeminiConfigured = Boolean(apiKey && !String(apiKey).includes('COLE'));
-
-const ai = isGeminiConfigured
-  ? new GoogleGenAI({
-      apiKey
-    })
-  : null;
+﻿import { supabase } from './supabase.js';
 
 function clampScore(value) {
   const score = Number.parseInt(value, 10);
@@ -31,55 +20,19 @@ async function blobToBase64(blob) {
   return btoa(binary);
 }
 
-function extractText(response) {
-  if (!response) return '';
-
-  if (typeof response.text === 'string') {
-    return response.text;
-  }
-
-  const parts = response.candidates?.[0]?.content?.parts;
-
-  if (Array.isArray(parts)) {
-    return parts
-      .map((part) => part.text ?? '')
-      .join('');
-  }
-
-  return '';
-}
-
-function parseJson(raw) {
-  if (!raw) return {};
-
-  const cleaned = String(raw)
-    .replace(/\u0060{3}json/gi, '')
-    .replace(/\u0060{3}/g, '')
-    .replace(/\u0060/g, '')
-    .trim();
+async function extractFunctionError(error, fallback) {
+  let message = error?.message ?? fallback;
 
   try {
-    return JSON.parse(cleaned);
+    const body = await error?.context?.json();
+    if (body?.error) message = body.error;
   } catch {
-    // tenta extrair apenas o JSON
+    // ignora
   }
 
-  const match = cleaned.match(/\{[\s\S]*\}/);
-
-  if (match) {
-    try {
-      return JSON.parse(match[0]);
-    } catch {
-      // ignora e retorna vazio
-    }
-  }
-
-  return {};
+  return message;
 }
 
-// ------------------------------------------------------------
-// Síntese de voz para ditado
-// ------------------------------------------------------------
 export function getEnglishVoices() {
   if (!('speechSynthesis' in window)) return [];
 
@@ -126,17 +79,12 @@ export function stopSpeaking() {
   }
 }
 
-// ------------------------------------------------------------
-// Gravação de áudio
-// ------------------------------------------------------------
 export async function startAudioRecorder({ maxDurationMs = 20000 } = {}) {
   if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
     throw new Error('Gravação de áudio não suportada neste navegador.');
   }
 
-  const stream = await navigator.mediaDevices.getUserMedia({
-    audio: true
-  });
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
 
   const mimeTypeCandidates = [
     'audio/webm;codecs=opus',
@@ -148,11 +96,7 @@ export async function startAudioRecorder({ maxDurationMs = 20000 } = {}) {
   const mimeType =
     mimeTypeCandidates.find((type) => MediaRecorder.isTypeSupported?.(type)) ?? '';
 
-  const recorder = new MediaRecorder(
-    stream,
-    mimeType ? { mimeType } : undefined
-  );
-
+  const recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
   const chunks = [];
   let timeoutId;
   let resolveBlob;
@@ -169,18 +113,12 @@ export async function startAudioRecorder({ maxDurationMs = 20000 } = {}) {
   };
 
   recorder.ondataavailable = (event) => {
-    if (event.data && event.data.size > 0) {
-      chunks.push(event.data);
-    }
+    if (event.data && event.data.size > 0) chunks.push(event.data);
   };
 
   recorder.onstop = () => {
     cleanup();
-    resolveBlob(
-      new Blob(chunks, {
-        type: mimeType || 'audio/webm'
-      })
-    );
+    resolveBlob(new Blob(chunks, { type: mimeType || 'audio/webm' }));
   };
 
   recorder.onerror = (event) => {
@@ -189,9 +127,7 @@ export async function startAudioRecorder({ maxDurationMs = 20000 } = {}) {
   };
 
   timeoutId = setTimeout(() => {
-    if (recorder.state !== 'inactive') {
-      recorder.stop();
-    }
+    if (recorder.state !== 'inactive') recorder.stop();
   }, maxDurationMs);
 
   recorder.start(250);
@@ -199,28 +135,22 @@ export async function startAudioRecorder({ maxDurationMs = 20000 } = {}) {
   return {
     mimeType: mimeType || 'audio/webm',
     stop() {
-      if (recorder.state !== 'inactive') {
-        recorder.stop();
-      }
-
+      if (recorder.state !== 'inactive') recorder.stop();
       return blobPromise;
     },
     blobPromise
   };
 }
 
-// ------------------------------------------------------------
-// Avaliação de pronúncia com Gemini
-// ------------------------------------------------------------
 export async function evaluatePronunciation({
   audioBlob,
   expectedPhrase,
   translationHint = ''
 }) {
-  if (!isGeminiConfigured || !ai) {
+  if (!supabase) {
     return {
       ok: false,
-      error: 'Gemini API não configurado. Preencha VITE_GEMINI_API_KEY no arquivo .env.',
+      error: 'Supabase não configurado.',
       transcript: '',
       score: 0,
       feedback: '',
@@ -229,61 +159,42 @@ export async function evaluatePronunciation({
   }
 
   try {
-    const base64Audio = await blobToBase64(audioBlob);
+    const audioBase64 = await blobToBase64(audioBlob);
 
-    const prompt = [
-      'Você é um avaliador de pronúncia de inglês para alunos brasileiros.',
-      `O aluno deveria dizer: "${expectedPhrase}".`,
-      translationHint ? `Tradução de referência: ${translationHint}.` : '',
-      'Analise o áudio enviado e responda somente com JSON válido, sem markdown.',
-      'Formato obrigatório: {"transcript":"string","score":0,"feedback":"string","tips":["string"]}',
-      'transcript: o que você entendeu da fala em inglês.',
-      'score: número inteiro de 0 a 100.',
-      'feedback: uma frase curta em português.',
-      'tips: lista curta com dicas objetivas em português.'
-    ]
-      .filter(Boolean)
-      .join('\n');
+    let cefrLevel = 'a1';
+    try {
+      cefrLevel = window.localStorage.getItem('english_ai_current_level') || 'a1';
+    } catch {
+      // ignora
+    }
 
-    const response = await ai.models.generateContent({
-      model,
-      contents: [
-        {
-          role: 'user',
-          parts: [
-            {
-              inlineData: {
-                mimeType: audioBlob.type || 'audio/webm',
-                data: base64Audio
-              }
-            },
-            {
-              text: prompt
-            }
-          ]
-        }
-      ],
-      config: {
-        temperature: 0.2
+    const { data, error } = await supabase.functions.invoke('evaluate-pronunciation', {
+      body: {
+        audioBase64,
+        mimeType: audioBlob.type || 'audio/webm',
+        expectedPhrase,
+        translationHint,
+        cefrLevel
       }
     });
 
-    const rawText = extractText(response);
-    const parsed = parseJson(rawText);
+    if (error) {
+      const message = await extractFunctionError(error, 'Erro ao avaliar pronúncia.');
+      return { ok: false, error: message, transcript: '', score: 0, feedback: '', tips: [] };
+    }
 
     return {
-      ok: true,
-      transcript: parsed.transcript ?? '',
-      score: clampScore(parsed.score),
-      feedback: parsed.feedback ?? 'Não foi possível gerar um retorno detalhado.',
-      tips: Array.isArray(parsed.tips)
-        ? parsed.tips.filter(Boolean)
-        : []
+      ok: Boolean(data?.ok),
+      transcript: data?.transcript ?? '',
+      score: clampScore(data?.score),
+      feedback: data?.feedback ?? '',
+      tips: Array.isArray(data?.tips) ? data.tips.filter(Boolean) : [],
+      error: data?.error
     };
   } catch (error) {
     return {
       ok: false,
-      error: error?.message ?? 'Erro ao avaliar a pronúncia com a IA.',
+      error: error?.message ?? 'Erro ao avaliar a pronúncia.',
       transcript: '',
       score: 0,
       feedback: '',
