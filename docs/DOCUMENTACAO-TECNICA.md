@@ -1,9 +1,9 @@
 # DOCUMENTACAO TECNICA - ENGLISH AI
 
 Gerada automaticamente por scripts/atualizar-kit.ps1
-Data: 2026-12-07 18:01
+Data: 2026-12-07 18:02
 Branch: main
-Ultimo commit: e4ba8ce 2026-12-07 Kit atualizado automaticamente em 2026-12-07 18:01
+Ultimo commit: dccce89 2026-12-07 Kit atualizado automaticamente em 2026-12-07 18:01
 
 # BASE DE CONHECIMENTO - ENGLISH AI
 
@@ -166,6 +166,7 @@ src\components\exercises\DragDropExercise.jsx
 src\components\exercises\PronunciationExercise.jsx
 src\components\HomeScreen.jsx
 src\components\LessonScreen.jsx
+src\components\StatsScreen.jsx
 src\components\ui.jsx
 src\index.css
 src\lib
@@ -209,6 +210,7 @@ TEMPLATE-novo-conteudo.sql
 ANEXO E - HISTORICO GIT (ultimos 25 commits)
 ============================================================
 
+dccce89 Kit atualizado automaticamente em 2026-12-07 18:01
 e4ba8ce Kit atualizado automaticamente em 2026-12-07 18:01
 1470376 Bloco 11: conteudo A1 completo com input, estrutura e output
 ac23353 Kit de continuidade: documentacoes, handoff e gerador de zip
@@ -229,23 +231,26 @@ ANEXO F - ESTADO ATUAL E PROXIMAS TAREFAS
 # ESTADO DO PROJETO
 
 ## Tarefa atual
-- Bloco 12: Tutor IA com Supabase Edge Function (proteger chave da Gemini).
+- Bloco 12B: Tutor IA com Supabase Edge Function (proteger chave da Gemini).
 
-## Concluido nesta sessao
-- Bloco 11: Conteudo A1 completo (10 licoes com Input + Estrutura + Output).
+## Concluido
+- Blocos 1 a 11 + SQL 001/003/004
+- Bloco 12A: tela de Estatisticas e Conquistas
 
 ## Fila de proximas tarefas
-- Bloco 12: Tutor IA com Edge Function
+- Bloco 12B: Tutor IA com Edge Function
+- Conteudo A2 completo
 - Dominio proprio + Site URL/Redirects no Supabase Auth
-- Modulos A2/B1/B2/C1/C2
+- Modulos B1/B2/C1/C2
 - Revisao espacada de exercicios errados
 - Testes automatizados
 
 ## Avisos para a proxima IA
-- Supabase oficial: supabase-aqua-notebook (subdominio de VITE_SUPABASE_URL)
+- Supabase oficial = subdominio de VITE_SUPABASE_URL
 - Projeto lkaftlnzvehgtgfytawd esta ABANDONADO
-- Regra de dominio: media das ultimas 3 tentativas >= 80% por exercicio
-- Licoes travadas sequencialmente ate dominio da anterior
-- Nivelamento inicial obrigatorio antes das trilhas
-- Modulo 1 agora tem 10 licoes A1 com input_content e structure_content
+- Dominio: media das ultimas 3 tentativas >= 80% por exercicio
+- Licoes travadas sequencialmente
+- Modulo 1 tem 10 licoes A1 com input_content e structure_content
+- Estatisticas em src/components/StatsScreen.jsx
+- computeTypeStats e computeAchievements em src/lib/utils.js
 

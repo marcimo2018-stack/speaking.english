@@ -226,3 +226,142 @@ export function playResultSound(success = true) {
     // som é opcional
   }
 }
+
+export function computeTypeStats(modules = [], progressMap = {}) {
+  const types = ['drag_drop', 'dictation', 'pronunciation'];
+
+  const labels = {
+    drag_drop: 'Montagem de frases',
+    dictation: 'Ditado',
+    pronunciation: 'Pronúncia com IA'
+  };
+
+  return types.map((type) => {
+    let total = 0;
+    let attempted = 0;
+    let mastered = 0;
+    let sum = 0;
+
+    for (const module of modules) {
+      for (const lesson of module.lessons ?? []) {
+        for (const exercise of lesson.exercises ?? []) {
+          if (exercise.type !== type) continue;
+
+          total += 1;
+          const progress = progressMap[exercise.id];
+
+          if (progress?.attempts) {
+            attempted += 1;
+            const average = getExerciseAverage(progress);
+            sum += average;
+            if (average >= 80) mastered += 1;
+          }
+        }
+      }
+    }
+
+    return {
+      type,
+      label: labels[type],
+      total,
+      attempted,
+      mastered,
+      average: attempted ? Math.round(sum / attempted) : 0
+    };
+  });
+}
+
+export function computeAchievements(context = {}) {
+  const {
+    stats = {},
+    progressMap = {},
+    modules = [],
+    learningState = {},
+    typeStats = []
+  } = context;
+
+  const rows = Object.values(progressMap);
+  const attempts = rows.reduce((sum, row) => sum + (Number(row.attempts) || 0), 0);
+  const perfect = rows.filter((row) => (Number(row.score) || 0) === 100).length;
+
+  const lockMap = getLessonLockMap(modules, progressMap);
+  const lessonsMastered = Object.values(lockMap).filter((item) => item.mastered).length;
+  const pronunciationGood = typeStats.some(
+    (item) => item.type === 'pronunciation' && item.average >= 80 && item.attempted > 0
+  );
+
+  return [
+    {
+      id: 'primeiro-passo',
+      title: 'Primeiro passo',
+      description: 'Concluir o primeiro exercício',
+      unlocked: (stats.completedCount ?? 0) >= 1
+    },
+    {
+      id: 'dez-exercicios',
+      title: 'Ritmo inicial',
+      description: 'Concluir 10 exercícios',
+      unlocked: (stats.completedCount ?? 0) >= 10
+    },
+    {
+      id: 'primeira-licao',
+      title: 'Lição dominada',
+      description: 'Dominar uma lição com 80%',
+      unlocked: lessonsMastered >= 1
+    },
+    {
+      id: 'cinco-licoes',
+      title: 'Base sólida',
+      description: 'Dominar 5 lições',
+      unlocked: lessonsMastered >= 5
+    },
+    {
+      id: 'nivelamento',
+      title: 'Nivelamento feito',
+      description: 'Completar o teste de nível',
+      unlocked: Boolean(learningState?.placement_completed)
+    },
+    {
+      id: 'streak-3',
+      title: 'Três dias seguidos',
+      description: 'Estudar 3 dias consecutivos',
+      unlocked: (stats.streak ?? 0) >= 3
+    },
+    {
+      id: 'streak-7',
+      title: 'Uma semana inteira',
+      description: 'Estudar 7 dias consecutivos',
+      unlocked: (stats.streak ?? 0) >= 7
+    },
+    {
+      id: 'xp-500',
+      title: 'Nível 2',
+      description: 'Acumular 500 XP',
+      unlocked: (stats.xp ?? 0) >= 500
+    },
+    {
+      id: 'xp-2000',
+      title: 'Nível 5',
+      description: 'Acumular 2000 XP',
+      unlocked: (stats.xp ?? 0) >= 2000
+    },
+    {
+      id: 'perfeccionista',
+      title: 'Perfeccionista',
+      description: 'Tirar 100% em 5 exercícios',
+      unlocked: perfect >= 5
+    },
+    {
+      id: 'persistente',
+      title: 'Persistente',
+      description: 'Fazer 30 tentativas no total',
+      unlocked: attempts >= 30
+    },
+    {
+      id: 'voz-ativa',
+      title: 'Voz ativa',
+      description: 'Média de 80% em pronúncia',
+      unlocked: pronunciationGood
+    }
+  ];
+}

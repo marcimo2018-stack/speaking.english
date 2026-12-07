@@ -1,5 +1,5 @@
 ﻿import { useEffect, useMemo, useState } from 'react';
-import { GraduationCap, LogOut, Loader2, Flame, Zap } from 'lucide-react';
+import { GraduationCap, LogOut, Loader2, Flame, Zap, BarChart3 } from 'lucide-react';
 import {
   isSupabaseConfigured,
   getLearningPath,
@@ -8,13 +8,17 @@ import {
   getGuestProfile,
   getProgressMap,
   saveExerciseProgress,
-  signOutUser
+  signOutUser,
+  getLearningState,
+  saveLearningState
 } from './lib/supabase.js';
 import AuthScreen from './components/AuthScreen.jsx';
+import PlacementScreen from './components/PlacementScreen.jsx';
 import HomeScreen from './components/HomeScreen.jsx';
 import LessonScreen from './components/LessonScreen.jsx';
 import ExercisePlayer from './components/ExercisePlayer.jsx';
-import { Button } from './components/ui.jsx';
+import StatsScreen from './components/StatsScreen.jsx';
+import { Button, Alert } from './components/ui.jsx';
 import { computeStats } from './lib/utils.js';
 
 function mapSupabaseUser(user) {
@@ -39,6 +43,7 @@ function clearLocalProfile() {
   try {
     window.localStorage.removeItem('english_ai_guest_profile');
     window.localStorage.removeItem('english_ai_guest_progress');
+    window.localStorage.removeItem('english_ai_learning_state');
   } catch {
     // silencioso
   }
@@ -53,40 +58,31 @@ export default function App() {
   const [modulesError, setModulesError] = useState('');
 
   const [progressMap, setProgressMap] = useState({});
+  const [learningState, setLearningState] = useState(null);
 
   const [selectedLessonId, setSelectedLessonId] = useState(null);
   const [exerciseIndex, setExerciseIndex] = useState(null);
+  const [showStats, setShowStats] = useState(false);
 
   useEffect(() => {
     let unsubscribe;
 
     async function init() {
       setAuthLoading(true);
-
       const storedGuest = getStoredGuestProfile();
 
       if (isSupabaseConfigured) {
         try {
           const user = await getCurrentUser();
-
-          if (user) {
-            setProfile(mapSupabaseUser(user));
-          } else if (storedGuest) {
-            setProfile(storedGuest);
-          }
+          if (user) setProfile(mapSupabaseUser(user));
+          else if (storedGuest) setProfile(storedGuest);
         } catch {
-          if (storedGuest) {
-            setProfile(storedGuest);
-          }
+          if (storedGuest) setProfile(storedGuest);
         }
 
         const authListener = onAuthChange((event, session) => {
-          if (session?.user) {
-            setProfile(mapSupabaseUser(session.user));
-          } else {
-            const guest = getStoredGuestProfile();
-            setProfile(guest);
-          }
+          if (session?.user) setProfile(mapSupabaseUser(session.user));
+          else setProfile(getStoredGuestProfile());
         });
 
         unsubscribe = authListener?.data?.subscription?.unsubscribe;
@@ -98,10 +94,7 @@ export default function App() {
     }
 
     init();
-
-    return () => {
-      if (unsubscribe) unsubscribe();
-    };
+    return () => { if (unsubscribe) unsubscribe(); };
   }, []);
 
   useEffect(() => {
@@ -116,13 +109,15 @@ export default function App() {
           throw new Error('Configure o Supabase no arquivo .env para carregar as trilhas.');
         }
 
-        const [learningPath, progress] = await Promise.all([
+        const [learningPath, progress, state] = await Promise.all([
           getLearningPath(),
-          getProgressMap(profile)
+          getProgressMap(profile),
+          getLearningState(profile)
         ]);
 
         setModules(learningPath);
         setProgressMap(progress);
+        setLearningState(state);
       } catch (error) {
         setModulesError(error?.message ?? 'Erro ao carregar conteúdo.');
       } finally {
@@ -138,39 +133,27 @@ export default function App() {
       const lesson = module.lessons.find((item) => item.id === selectedLessonId);
       if (lesson) return lesson;
     }
-
     return null;
   }, [modules, selectedLessonId]);
 
   const exercise = selectedLesson?.exercises?.[exerciseIndex] ?? null;
-
-  const stats = useMemo(
-    () => computeStats(progressMap, modules),
-    [progressMap, modules]
-  );
+  const stats = useMemo(() => computeStats(progressMap, modules), [progressMap, modules]);
 
   async function handleSaveProgress({ exerciseId, score, completed, lastResult }) {
-    if (!profile) {
-      throw new Error('Nenhum perfil ativo.');
-    }
-
-    await saveExerciseProgress({
-      profile,
-      exerciseId,
-      score,
-      completed,
-      lastResult
-    });
-
+    if (!profile) throw new Error('Nenhum perfil ativo.');
+    await saveExerciseProgress({ profile, exerciseId, score, completed, lastResult });
     const updated = await getProgressMap(profile);
     setProgressMap(updated);
   }
 
+  async function handlePlacementComplete(state) {
+    const saved = await saveLearningState(profile, state);
+    setLearningState(saved);
+  }
+
   async function handleSignOut() {
     try {
-      if (!profile?.is_guest && isSupabaseConfigured) {
-        await signOutUser();
-      }
+      if (!profile?.is_guest && isSupabaseConfigured) await signOutUser();
     } catch {
       // continua saindo localmente
     }
@@ -179,13 +162,22 @@ export default function App() {
     setProfile(null);
     setSelectedLessonId(null);
     setExerciseIndex(null);
+    setShowStats(false);
     setModules([]);
     setProgressMap({});
+    setLearningState(null);
   }
 
   function handleSelectLesson(lessonId, index) {
+    setShowStats(false);
     setSelectedLessonId(lessonId);
     setExerciseIndex(index ?? null);
+  }
+
+  function goHome() {
+    setShowStats(false);
+    setSelectedLessonId(null);
+    setExerciseIndex(null);
   }
 
   if (authLoading) {
@@ -203,10 +195,7 @@ export default function App() {
     return (
       <AuthScreen
         onProfile={setProfile}
-        onGuest={() => {
-          const guest = getGuestProfile();
-          setProfile(guest);
-        }}
+        onGuest={() => setProfile(getGuestProfile())}
       />
     );
   }
@@ -215,17 +204,12 @@ export default function App() {
     <div className="min-h-full">
       <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur">
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-3">
-          <button
-            className="flex items-center gap-2 text-left"
-            onClick={() => handleSelectLesson(null, null)}
-          >
+          <button className="flex items-center gap-2 text-left" onClick={goHome}>
             <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-600 to-violet-600 text-white shadow-sm">
               <GraduationCap size={20} />
             </span>
             <span>
-              <span className="block text-base font-extrabold leading-5 text-slate-900">
-                English AI
-              </span>
+              <span className="block text-base font-extrabold leading-5 text-slate-900">English AI</span>
               <span className="block text-xs font-medium text-slate-500">
                 {profile.is_guest ? 'Modo visitante' : profile.email}
               </span>
@@ -233,6 +217,11 @@ export default function App() {
           </button>
 
           <div className="flex items-center gap-2">
+            {learningState?.cefr_level && (
+              <span className="hidden sm:inline-flex items-center rounded-full bg-violet-50 px-3 py-1 text-xs font-bold uppercase text-violet-700">
+                {learningState.cefr_level}
+              </span>
+            )}
             <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-600">
               <Flame size={14} />
               {stats.streak}
@@ -241,6 +230,10 @@ export default function App() {
               <Zap size={14} />
               {stats.xp} XP
             </span>
+            <Button variant="ghost" size="sm" onClick={() => setShowStats(true)}>
+              <BarChart3 size={16} />
+              <span className="hidden sm:inline">Estatísticas</span>
+            </Button>
             <Button variant="ghost" size="sm" onClick={handleSignOut}>
               <LogOut size={16} />
               Sair
@@ -250,7 +243,25 @@ export default function App() {
       </header>
 
       <main className="mx-auto w-full max-w-6xl px-4 pb-16 pt-4">
-        {exercise ? (
+        {modulesLoading ? (
+          <div className="flex min-h-[50vh] items-center justify-center">
+            <div className="flex flex-col items-center gap-3 text-slate-600">
+              <Loader2 className="animate-spin" size={30} />
+              <p className="font-medium">Carregando trilhas...</p>
+            </div>
+          </div>
+        ) : modulesError ? (
+          <Alert variant="error" className="mt-8">{modulesError}</Alert>
+        ) : !learningState?.placement_completed ? (
+          <PlacementScreen onComplete={handlePlacementComplete} />
+        ) : showStats ? (
+          <StatsScreen
+            modules={modules}
+            progressMap={progressMap}
+            learningState={learningState}
+            onBack={goHome}
+          />
+        ) : exercise ? (
           <ExercisePlayer
             exercise={exercise}
             lessonTitle={selectedLesson.title}
@@ -273,6 +284,7 @@ export default function App() {
             error={modulesError}
             progressMap={progressMap}
             profile={profile}
+            learningState={learningState}
             onSelectLesson={handleSelectLesson}
           />
         )}
