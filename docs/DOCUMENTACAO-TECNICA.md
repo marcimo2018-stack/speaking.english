@@ -1,9 +1,9 @@
 # DOCUMENTACAO TECNICA - ENGLISH AI
 
 Gerada automaticamente por scripts/atualizar-kit.ps1
-Data: 2026-12-07 19:49
+Data: 2026-12-07 19:51
 Branch: main
-Ultimo commit: 6a2136f 2026-12-07 Kit atualizado automaticamente em 2026-12-07 19:44
+Ultimo commit: c8dabba 2026-12-07 Kit atualizado automaticamente em 2026-12-07 19:49
 
 # BASE DE CONHECIMENTO - ENGLISH AI
 
@@ -172,6 +172,7 @@ src\components\exercises\PronunciationExercise.jsx
 src\components\HomeScreen.jsx
 src\components\LessonScreen.jsx
 src\components\PlacementScreen.jsx
+src\components\ReviewScreen.jsx
 src\components\StatsScreen.jsx
 src\components\TutorScreen.jsx
 src\components\ui.jsx
@@ -232,6 +233,7 @@ TEMPLATE-novo-conteudo.sql
 ANEXO E - HISTORICO GIT (ultimos 25 commits)
 ============================================================
 
+c8dabba Kit atualizado automaticamente em 2026-12-07 19:49
 6a2136f Kit atualizado automaticamente em 2026-12-07 19:44
 11de55d Kit atualizado automaticamente em 2026-12-07 19:39
 90892a1 Kit atualizado automaticamente em 2026-12-07 19:37
@@ -261,10 +263,11 @@ ANEXO F - ESTADO ATUAL E PROXIMAS TAREFAS
 
 ## Sistema funcionando
 - PWA, login, visitante, nivelamento CEFR, travas 80%
-- A1 completo: 10 licoes
-- A2 completo: 10 licoes
+- A1 completo (10 licoes) e A2 completo (10 licoes)
+- Conversacao A1 (2) e A2 (2)
 - Tutor IA e pronuncia via Edge Functions
 - Estatisticas e conquistas
+- Revisao espacada automatica
 
 ## Projeto oficial
 - Supabase: lkaftlnzvehgtgfytawd (Speaking English)
@@ -273,16 +276,17 @@ ANEXO F - ESTADO ATUAL E PROXIMAS TAREFAS
 - GitHub: marcimo2018-stack/speaking.english
 
 ## Tarefa atual
-- Bloco 14: Dominio proprio ou Bloco 15: Revisao espacada
+- Bloco 16: Conteudo B1 ou Bloco 14: Dominio proprio
 
 ## Fila
-- Modulos B1/B2/C1/C2
+- Modulos B2/C1/C2
 - Testes automatizados
 - Painel admin de conteudo
 
 ## Avisos para a proxima IA
-- SQL A2 em supabase/006-conteudo-a2-completo.sql
-- Modulo 3 agora tem 10 licoes A2
+- Revisao: getReviewData e getNextReviewDays em src/lib/utils.js
+- Tela: src/components/ReviewScreen.jsx
+- Intervalos: 90%+ 7d, 80%+ 3d, 60%+ 1d, abaixo hoje
+- SQL: 006 A2, 007 normalizacao
 - Edge Functions: tutor, evaluate-pronunciation
-- Dominio: media das ultimas 3 tentativas >= 80%
 

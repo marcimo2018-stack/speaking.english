@@ -365,3 +365,55 @@ export function computeAchievements(context = {}) {
     }
   ];
 }
+
+export function getNextReviewDays(score) {
+  const value = Number(score) || 0;
+  if (value >= 90) return 7;
+  if (value >= 80) return 3;
+  if (value >= 60) return 1;
+  return 0;
+}
+
+export function getReviewData(modules = [], progressMap = {}) {
+  const due = [];
+  const upcoming = [];
+  let weakCount = 0;
+  const now = Date.now();
+
+  for (const module of modules) {
+    for (const lesson of module.lessons ?? []) {
+      for (const exercise of lesson.exercises ?? []) {
+        const progress = progressMap[exercise.id];
+        if (!progress?.attempts) continue;
+
+        const average = getExerciseAverage(progress);
+        if (average < 80) weakCount += 1;
+
+        const days = getNextReviewDays(average);
+        const last = progress.last_attempt_at
+          ? new Date(progress.last_attempt_at).getTime()
+          : now;
+
+        const dueAt = last + days * 86400000;
+
+        const item = {
+          exercise,
+          lesson,
+          module,
+          average: Math.round(average),
+          days,
+          dueAt,
+          overdueDays: Math.max(0, Math.floor((now - dueAt) / 86400000))
+        };
+
+        if (now >= dueAt) due.push(item);
+        else upcoming.push(item);
+      }
+    }
+  }
+
+  due.sort((a, b) => a.dueAt - b.dueAt);
+  upcoming.sort((a, b) => a.dueAt - b.dueAt);
+
+  return { due, upcoming, weakCount };
+}

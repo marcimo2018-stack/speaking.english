@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+﻿import { useEffect, useMemo, useState } from 'react';
 import {
   GraduationCap,
   LogOut,
@@ -6,7 +6,8 @@ import {
   Flame,
   Zap,
   BarChart3,
-  MessageSquare
+  MessageSquare,
+  Repeat
 } from 'lucide-react';
 import {
   isSupabaseConfigured,
@@ -27,8 +28,9 @@ import LessonScreen from './components/LessonScreen.jsx';
 import ExercisePlayer from './components/ExercisePlayer.jsx';
 import StatsScreen from './components/StatsScreen.jsx';
 import TutorScreen from './components/TutorScreen.jsx';
+import ReviewScreen from './components/ReviewScreen.jsx';
 import { Button, Alert } from './components/ui.jsx';
-import { computeStats } from './lib/utils.js';
+import { computeStats, getReviewData } from './lib/utils.js';
 
 function mapSupabaseUser(user) {
   return {
@@ -82,6 +84,7 @@ export default function App() {
   const [exerciseIndex, setExerciseIndex] = useState(null);
   const [showStats, setShowStats] = useState(false);
   const [showTutor, setShowTutor] = useState(false);
+  const [showReview, setShowReview] = useState(false);
 
   useEffect(() => {
     let unsubscribe;
@@ -158,6 +161,7 @@ export default function App() {
 
   const exercise = selectedLesson?.exercises?.[exerciseIndex] ?? null;
   const stats = useMemo(() => computeStats(progressMap, modules), [progressMap, modules]);
+  const reviewData = useMemo(() => getReviewData(modules, progressMap), [modules, progressMap]);
 
   async function handleSaveProgress({ exerciseId, score, completed, lastResult }) {
     if (!profile) throw new Error('Nenhum perfil ativo.');
@@ -185,6 +189,7 @@ export default function App() {
     setExerciseIndex(null);
     setShowStats(false);
     setShowTutor(false);
+    setShowReview(false);
     setModules([]);
     setProgressMap({});
     setLearningState(null);
@@ -193,6 +198,7 @@ export default function App() {
   function handleSelectLesson(lessonId, index) {
     setShowStats(false);
     setShowTutor(false);
+    setShowReview(false);
     setSelectedLessonId(lessonId);
     setExerciseIndex(index ?? null);
   }
@@ -200,8 +206,16 @@ export default function App() {
   function goHome() {
     setShowStats(false);
     setShowTutor(false);
+    setShowReview(false);
     setSelectedLessonId(null);
     setExerciseIndex(null);
+  }
+
+  function openOnly(setter) {
+    setShowStats(false);
+    setShowTutor(false);
+    setShowReview(false);
+    setter(true);
   }
 
   if (authLoading) {
@@ -227,12 +241,12 @@ export default function App() {
   return (
     <div className="min-h-full">
       <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur">
-        <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-3">
+        <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-2 px-4 py-3">
           <button className="flex items-center gap-2 text-left" onClick={goHome}>
             <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-600 to-violet-600 text-white shadow-sm">
               <GraduationCap size={20} />
             </span>
-            <span>
+            <span className="hidden sm:block">
               <span className="block text-base font-extrabold leading-5 text-slate-900">English AI</span>
               <span className="block text-xs font-medium text-slate-500">
                 {profile.is_guest ? 'Modo visitante' : profile.email}
@@ -241,25 +255,37 @@ export default function App() {
           </button>
 
           <div className="flex items-center gap-1">
-            <span className="hidden sm:inline-flex items-center gap-1 rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-600">
+            <span className="hidden md:inline-flex items-center gap-1 rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-600">
               <Flame size={14} />
               {stats.streak}
             </span>
-            <span className="hidden sm:inline-flex items-center gap-1 rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-blue-600">
+            <span className="hidden md:inline-flex items-center gap-1 rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-blue-600">
               <Zap size={14} />
               {stats.xp} XP
             </span>
-            <Button variant="ghost" size="sm" onClick={() => { setShowTutor(true); setShowStats(false); }}>
+
+            <Button variant="ghost" size="sm" onClick={() => openOnly(setShowReview)}>
+              <Repeat size={16} />
+              <span className="hidden sm:inline">Revisar</span>
+              {reviewData.due.length > 0 && (
+                <span className="ml-1 rounded-full bg-rose-500 px-1.5 py-0.5 text-[10px] font-bold text-white">
+                  {reviewData.due.length}
+                </span>
+              )}
+            </Button>
+
+            <Button variant="ghost" size="sm" onClick={() => openOnly(setShowTutor)}>
               <MessageSquare size={16} />
               <span className="hidden sm:inline">Tutor</span>
             </Button>
-            <Button variant="ghost" size="sm" onClick={() => { setShowStats(true); setShowTutor(false); }}>
+
+            <Button variant="ghost" size="sm" onClick={() => openOnly(setShowStats)}>
               <BarChart3 size={16} />
               <span className="hidden sm:inline">Estatísticas</span>
             </Button>
+
             <Button variant="ghost" size="sm" onClick={handleSignOut}>
               <LogOut size={16} />
-              Sair
             </Button>
           </div>
         </div>
@@ -277,6 +303,13 @@ export default function App() {
           <Alert variant="error" className="mt-8">{modulesError}</Alert>
         ) : !learningState?.placement_completed ? (
           <PlacementScreen onComplete={handlePlacementComplete} />
+        ) : showReview ? (
+          <ReviewScreen
+            modules={modules}
+            progressMap={progressMap}
+            onBack={goHome}
+            saveProgress={handleSaveProgress}
+          />
         ) : showTutor ? (
           <TutorScreen
             profile={profile}
