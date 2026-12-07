@@ -1,4 +1,4 @@
-﻿import {
+import {
   BookOpen,
   MessageCircle,
   ChevronRight,

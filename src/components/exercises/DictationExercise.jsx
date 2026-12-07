@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Volume2, Clock, Check, ArrowRight } from 'lucide-react';
 import { Button, Card, Badge, Alert } from '../ui.jsx';
 import { textToWords, clampScore, playResultSound, cn } from '../../lib/utils.js';

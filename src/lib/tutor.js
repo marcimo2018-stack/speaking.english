@@ -1,4 +1,4 @@
-﻿import { supabase } from './supabase.js';
+import { supabase } from './supabase.js';
 
 async function extractFunctionError(error, fallback) {
   let message = error?.message ?? fallback;

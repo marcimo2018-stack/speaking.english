@@ -1,4 +1,4 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import { GraduationCap, Mail, Lock, Sparkles } from 'lucide-react';
 import {
   isSupabaseConfigured,

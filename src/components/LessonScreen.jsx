@@ -1,4 +1,4 @@
-﻿import {
+import {
   ArrowLeft,
   Play,
   CheckCircle2,
