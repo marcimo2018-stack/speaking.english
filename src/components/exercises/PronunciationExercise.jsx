@@ -1,4 +1,4 @@
-﻿import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Mic,
   Volume2,
@@ -32,6 +32,7 @@ export default function PronunciationExercise({ exercise, onFinish }) {
   const pressingRef = useRef(false);
   const mountedRef = useRef(true);
   const timerRef = useRef(null);
+  const lastBlobRef = useRef(null);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -141,6 +142,13 @@ export default function PronunciationExercise({ exercise, onFinish }) {
     event?.preventDefault?.();
     pressingRef.current = false;
     if (recorderRef.current) recorderRef.current.stop();
+  }
+
+  async function resendAudio() {
+    if (!lastBlobRef.current) return;
+    handledRef.current = false;
+    setError('');
+    await handleBlob(lastBlobRef.current);
   }
 
   function resetExercise() {
