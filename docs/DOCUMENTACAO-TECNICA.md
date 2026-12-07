@@ -1,9 +1,9 @@
 # DOCUMENTACAO TECNICA - ENGLISH AI
 
 Gerada automaticamente por scripts/atualizar-kit.ps1
-Data: 2026-12-07 20:26
+Data: 2026-12-07 20:29
 Branch: main
-Ultimo commit: 6114ed3 2026-12-07 Kit atualizado automaticamente em 2026-12-07 20:16
+Ultimo commit: 4993773 2026-12-07 Kit atualizado automaticamente em 2026-12-07 20:26
 
 # BASE DE CONHECIMENTO - ENGLISH AI
 
@@ -193,6 +193,7 @@ supabase\004-conteudo-a1-completo.sql
 supabase\005-reparo-estado.sql
 supabase\006-conteudo-a2-completo.sql
 supabase\007-normalizacao.sql
+supabase\008-conteudo-b1.sql
 supabase\functions
 supabase\functions\evaluate-pronunciation
 supabase\functions\evaluate-pronunciation\index.ts
@@ -227,12 +228,14 @@ ANEXO D - ARQUIVOS SQL DE CONTEUDO
 005-reparo-estado.sql
 006-conteudo-a2-completo.sql
 007-normalizacao.sql
+008-conteudo-b1.sql
 TEMPLATE-novo-conteudo.sql
 
 ============================================================
 ANEXO E - HISTORICO GIT (ultimos 25 commits)
 ============================================================
 
+4993773 Kit atualizado automaticamente em 2026-12-07 20:26
 6114ed3 Kit atualizado automaticamente em 2026-12-07 20:16
 0566c99 Kit atualizado automaticamente em 2026-12-07 20:13
 7548edf Kit atualizado automaticamente em 2026-12-07 20:06
@@ -257,7 +260,6 @@ a128aab Docs: handoff para continuar desenvolvimento com qualquer IA
 8034890 UI gamificada: dashboard, aneis de progresso e visual novo
 b726a54 Conteudo: modulos 3 e 4 + template de crescimento
 c2f2b91 PWA: icones PNG 192/512/180 e manifest atualizado
-747e0e1 Remove vercel.json invalido
 
 ============================================================
 ANEXO F - ESTADO ATUAL E PROXIMAS TAREFAS
@@ -267,11 +269,9 @@ ANEXO F - ESTADO ATUAL E PROXIMAS TAREFAS
 
 ## Sistema funcionando
 - PWA, login, visitante, nivelamento CEFR, travas 80%
-- A1 (10 licoes), A2 (10 licoes), conversacao A1/A2
-- Tutor IA e pronuncia via Edge Functions
-- Revisao espacada, estatisticas, conquistas
-- Pronuncia: audio convertido para WAV 16kHz antes de enviar
-- Botao de pronuncia: segurar para gravar, soltar para enviar
+- A1 (10), A2 (10), B1 (10) + conversacao A1/A2
+- Pronuncia: WAV 16kHz + resposta JSON estruturada + retry/fallback
+- Tutor IA, revisao espacada, estatisticas, conquistas
 
 ## Projeto oficial
 - Supabase: lkaftlnzvehgtgfytawd
@@ -279,10 +279,11 @@ ANEXO F - ESTADO ATUAL E PROXIMAS TAREFAS
 - URL: https://speaking-english-psi.vercel.app
 
 ## Tarefa atual
-- Bloco 17: Conteudo B1
+- Bloco 18: Conteudo B2 ou Dominio proprio
 
 ## Avisos para a proxima IA
-- Gemini nao aceita WebM: sempre converter para WAV (blobToWav em googleAI.js)
-- Pronuncia usa pointerdown/pointerup com setPointerCapture
-- Edge Functions: tutor, evaluate-pronunciation
+- SQL B1 em supabase/008-conteudo-b1.sql
+- Gemini: usar responseMimeType application/json + responseSchema
+- Sempre converter audio para WAV antes de enviar
+- Edge Functions com retry e fallback de modelo
 
