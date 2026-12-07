@@ -1,0 +1,32 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="English AI">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2563eb" />
+      <stop offset="100%" stop-color="#7c3aed" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="url(#bg)" />
+  <circle cx="256" cy="256" r="180" fill="#ffffff" opacity="0.12" />
+  <text
+    x="256"
+    y="290"
+    text-anchor="middle"
+    font-family="Arial, Helvetica, sans-serif"
+    font-size="150"
+    font-weight="800"
+    fill="#ffffff"
+  >
+    EN
+  </text>
+  <text
+    x="256"
+    y="390"
+    text-anchor="middle"
+    font-family="Arial, Helvetica, sans-serif"
+    font-size="62"
+    font-weight="700"
+    fill="#bfdbfe"
+  >
+    AI
+  </text>
+</svg>
