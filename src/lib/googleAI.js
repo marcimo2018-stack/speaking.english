@@ -55,38 +55,60 @@ function encodeWav(samples, sampleRate) {
 
 async function blobToWav(blob) {
   const AudioCtx = window.AudioContext || window.webkitAudioContext;
-  const OfflineCtx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  if (!AudioCtx) throw new Error('Navegador sem suporte a decodificação de áudio.');
 
-  if (!AudioCtx || !OfflineCtx) {
-    throw new Error('Este navegador não suporta conversão de áudio.');
-  }
-
-  const arrayBuffer = await blob.arrayBuffer();
   const context = new AudioCtx();
-
   let audioBuffer;
 
   try {
-    audioBuffer = await context.decodeAudioData(arrayBuffer.slice(0));
+    const raw = await blob.arrayBuffer();
+    audioBuffer = await context.decodeAudioData(raw);
   } finally {
     if (context.close) context.close();
   }
 
-  const sampleRate = 16000;
-  const frames = Math.max(1, Math.ceil(audioBuffer.duration * sampleRate));
-  const offline = new OfflineCtx(1, frames, sampleRate);
+  const length = audioBuffer.length;
+  const channels = audioBuffer.numberOfChannels;
+  const sourceRate = audioBuffer.sampleRate;
 
-  const source = offline.createBufferSource();
-  source.buffer = audioBuffer;
-  source.connect(offline.destination);
-  source.start(0);
+  if (!length) throw new Error('Áudio decodificado sem amostras.');
 
-  const rendered = await offline.startRendering();
-  const samples = rendered.getChannelData(0);
+  const mixed = new Float32Array(length);
+
+  for (let channel = 0; channel < channels; channel += 1) {
+    const data = audioBuffer.getChannelData(channel);
+    for (let i = 0; i < length; i += 1) {
+      mixed[i] += data[i] / channels;
+    }
+  }
+
+  const factor = Math.max(1, Math.floor(sourceRate / 16000));
+  const outRate = Math.round(sourceRate / factor);
+  const outLength = Math.floor(length / factor);
+  const samples = new Float32Array(outLength);
+
+  for (let i = 0; i < outLength; i += 1) {
+    let sum = 0;
+    for (let j = 0; j < factor; j += 1) {
+      sum += mixed[i * factor + j];
+    }
+    samples[i] = sum / factor;
+  }
+
+  let peak = 0;
+  for (let i = 0; i < samples.length; i += 1) {
+    const value = Math.abs(samples[i]);
+    if (value > peak) peak = value;
+  }
+
+  const wav = encodeWav(samples, outRate);
 
   return {
-    base64: arrayBufferToBase64(encodeWav(samples, sampleRate)),
-    duration: audioBuffer.duration
+    base64: arrayBufferToBase64(wav),
+    duration: length / sourceRate,
+    sampleRate: outRate,
+    bytes: wav.byteLength,
+    peak
   };
 }
 
@@ -220,32 +242,50 @@ export async function evaluatePronunciation({
   expectedPhrase,
   translationHint = ''
 }) {
-  const empty = { ok: false, transcript: '', score: 0, feedback: '', tips: [] };
+  const empty = { ok: false, transcript: '', score: 0, feedback: '', tips: [], meta: null };
 
-  if (!supabase) {
-    return { ...empty, error: 'Supabase não configurado.' };
-  }
+  if (!supabase) return { ...empty, error: 'Supabase não configurado.' };
 
-  if (!audioBlob || audioBlob.size < 1200) {
+  if (!audioBlob || audioBlob.size < 800) {
     return { ...empty, error: 'Nenhuma fala capturada. Segure o botão e fale enquanto estiver pressionado.' };
   }
 
   try {
     let audioBase64;
     let mimeType = 'audio/wav';
-    let duration = 0;
+    let meta = null;
 
     try {
       const wav = await blobToWav(audioBlob);
+
+      meta = {
+        duration: Number(wav.duration.toFixed(2)),
+        kb: Math.round(wav.bytes / 1024),
+        peak: Number(wav.peak.toFixed(3)),
+        sampleRate: wav.sampleRate,
+        format: 'wav'
+      };
+
+      if (wav.duration < 0.5) {
+        return { ...empty, meta, error: 'Áudio muito curto (' + meta.duration + 's). Segure o botão e fale a frase inteira.' };
+      }
+
+      if (wav.peak < 0.004) {
+        return { ...empty, meta, error: 'O microfone não captou som (áudio silencioso). Feche outros apps que usam o microfone e tente novamente.' };
+      }
+
       audioBase64 = wav.base64;
-      duration = wav.duration;
-    } catch {
+    } catch (conversionError) {
       audioBase64 = arrayBufferToBase64(await audioBlob.arrayBuffer());
       mimeType = audioBlob.type || 'audio/webm';
-    }
-
-    if (duration && duration < 0.4) {
-      return { ...empty, error: 'Áudio muito curto. Segure o botão e fale a frase inteira.' };
+      meta = {
+        duration: 0,
+        kb: Math.round(audioBlob.size / 1024),
+        peak: 0,
+        sampleRate: 0,
+        format: mimeType,
+        conversionError: conversionError?.message ?? 'falha na conversão'
+      };
     }
 
     let cefrLevel = 'a1';
@@ -256,17 +296,11 @@ export async function evaluatePronunciation({
     }
 
     const { data, error } = await supabase.functions.invoke('evaluate-pronunciation', {
-      body: {
-        audioBase64,
-        mimeType,
-        expectedPhrase,
-        translationHint,
-        cefrLevel
-      }
+      body: { audioBase64, mimeType, expectedPhrase, translationHint, cefrLevel }
     });
 
     if (error) {
-      return { ...empty, error: await extractFunctionError(error, 'Erro ao avaliar pronúncia.') };
+      return { ...empty, meta, error: await extractFunctionError(error, 'Erro ao avaliar pronúncia.') };
     }
 
     return {
@@ -275,7 +309,8 @@ export async function evaluatePronunciation({
       score: clampScore(data?.score),
       feedback: data?.feedback ?? '',
       tips: Array.isArray(data?.tips) ? data.tips.filter(Boolean) : [],
-      error: data?.error
+      error: data?.error,
+      meta
     };
   } catch (error) {
     return { ...empty, error: error?.message ?? 'Erro ao avaliar a pronúncia.' };

@@ -6,7 +6,8 @@ import {
   ArrowRight,
   RefreshCcw,
   Loader2,
-  Hand
+  Hand,
+  Activity
 } from 'lucide-react';
 import { Button, Card, Badge, Alert } from '../ui.jsx';
 import { playResultSound } from '../../lib/utils.js';
@@ -23,6 +24,7 @@ export default function PronunciationExercise({ exercise, onFinish }) {
   const [status, setStatus] = useState('idle');
   const [error, setError] = useState('');
   const [result, setResult] = useState(null);
+  const [meta, setMeta] = useState(null);
   const [seconds, setSeconds] = useState(0);
 
   const recorderRef = useRef(null);
@@ -39,10 +41,7 @@ export default function PronunciationExercise({ exercise, onFinish }) {
       pressingRef.current = false;
       clearInterval(timerRef.current);
       stopSpeaking();
-
-      if (recorderRef.current) {
-        recorderRef.current.stop().catch(() => {});
-      }
+      if (recorderRef.current) recorderRef.current.stop().catch(() => {});
     };
   }, []);
 
@@ -60,6 +59,8 @@ export default function PronunciationExercise({ exercise, onFinish }) {
     });
 
     if (!mountedRef.current) return;
+
+    setMeta(evaluation.meta ?? null);
 
     if (!evaluation.ok) {
       setError(evaluation.error ?? 'Não foi possível avaliar o áudio.');
@@ -89,6 +90,7 @@ export default function PronunciationExercise({ exercise, onFinish }) {
     stopSpeaking();
     setError('');
     setResult(null);
+    setMeta(null);
     setSeconds(0);
     handledRef.current = false;
     pressingRef.current = true;
@@ -138,15 +140,13 @@ export default function PronunciationExercise({ exercise, onFinish }) {
   function endRecording(event) {
     event?.preventDefault?.();
     pressingRef.current = false;
-
-    if (recorderRef.current) {
-      recorderRef.current.stop();
-    }
+    if (recorderRef.current) recorderRef.current.stop();
   }
 
   function resetExercise() {
     clearInterval(timerRef.current);
     setResult(null);
+    setMeta(null);
     setError('');
     setStatus('idle');
     setSeconds(0);
@@ -190,7 +190,7 @@ export default function PronunciationExercise({ exercise, onFinish }) {
           onPointerDown={beginRecording}
           onPointerUp={endRecording}
           onPointerCancel={endRecording}
-          onPointerLeave={endRecording}
+          onLostPointerCapture={endRecording}
           onContextMenu={(event) => event.preventDefault()}
           disabled={busy}
           className={
@@ -217,6 +217,23 @@ export default function PronunciationExercise({ exercise, onFinish }) {
           </p>
         )}
       </div>
+
+      {meta && (
+        <div className="mt-5 rounded-2xl border border-slate-200 bg-slate-50 p-3">
+          <p className="flex items-center gap-1 text-xs font-bold text-slate-600">
+            <Activity size={12} />
+            Diagnóstico do áudio
+          </p>
+          <p className="mt-1 text-xs text-slate-500">
+            {meta.duration}s · {meta.kb} KB · pico {meta.peak} · {meta.sampleRate} Hz · {meta.format}
+          </p>
+          {meta.conversionError && (
+            <p className="mt-1 text-xs font-bold text-rose-600">
+              Conversão falhou: {meta.conversionError}
+            </p>
+          )}
+        </div>
+      )}
 
       {status === 'result' && result && (
         <div className="mt-6 space-y-4">
@@ -264,7 +281,8 @@ export default function PronunciationExercise({ exercise, onFinish }) {
             onFinish(result?.score ?? 0, (result?.score ?? 0) >= 70, {
               transcript: result?.transcript ?? '',
               feedback: result?.feedback ?? '',
-              tips: result?.tips ?? []
+              tips: result?.tips ?? [],
+              meta
             })
           }
           disabled={!result?.ok}
