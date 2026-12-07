@@ -1,9 +1,9 @@
 # DOCUMENTACAO TECNICA - ENGLISH AI
 
 Gerada automaticamente por scripts/atualizar-kit.ps1
-Data: 2026-12-07 19:44
+Data: 2026-12-07 19:49
 Branch: main
-Ultimo commit: 11de55d 2026-12-07 Kit atualizado automaticamente em 2026-12-07 19:39
+Ultimo commit: 6a2136f 2026-12-07 Kit atualizado automaticamente em 2026-12-07 19:44
 
 # BASE DE CONHECIMENTO - ENGLISH AI
 
@@ -191,6 +191,7 @@ supabase\003-fundacao-cefr.sql
 supabase\004-conteudo-a1-completo.sql
 supabase\005-reparo-estado.sql
 supabase\006-conteudo-a2-completo.sql
+supabase\007-normalizacao.sql
 supabase\functions
 supabase\functions\evaluate-pronunciation
 supabase\functions\evaluate-pronunciation\index.ts
@@ -224,12 +225,14 @@ ANEXO D - ARQUIVOS SQL DE CONTEUDO
 004-conteudo-a1-completo.sql
 005-reparo-estado.sql
 006-conteudo-a2-completo.sql
+007-normalizacao.sql
 TEMPLATE-novo-conteudo.sql
 
 ============================================================
 ANEXO E - HISTORICO GIT (ultimos 25 commits)
 ============================================================
 
+6a2136f Kit atualizado automaticamente em 2026-12-07 19:44
 11de55d Kit atualizado automaticamente em 2026-12-07 19:39
 90892a1 Kit atualizado automaticamente em 2026-12-07 19:37
 44c8599 Fix: adiciona PlacementScreen e corrige build

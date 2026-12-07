@@ -1,4 +1,24 @@
-﻿begin;
+﻿-- PREPARO MODULOS (nao remover esta linha)
+alter table public.modules add column if not exists cefr_level text;
+alter table public.modules add column if not exists can_do text;
+alter table public.modules add column if not exists estimated_hours integer default 0;
+
+alter table public.lessons add column if not exists cefr_level text;
+alter table public.lessons add column if not exists can_do text;
+alter table public.lessons add column if not exists input_content text;
+alter table public.lessons add column if not exists structure_content text;
+alter table public.lessons add column if not exists explanation_pt text;
+alter table public.lessons add column if not exists explanation_en text;
+
+insert into public.modules (id, slug, title, description, track, position, published)
+values
+  ('10000000-0000-0000-0000-000000000001','gramatica-simplificada','Gramatica Simplificada','Modulo inicial de gramatica.','grammar',1,true),
+  ('10000000-0000-0000-0000-000000000002','conversacao-pratica','Conversacao Pratica','Modulo inicial de conversacao.','conversation',2,true),
+  ('10000000-0000-0000-0000-000000000003','gramatica-passado-futuro','Passado e Futuro Simples','Passado e futuro.','grammar',3,true),
+  ('10000000-0000-0000-0000-000000000004','conversacao-dia-a-dia','Conversacao do Dia a Dia','Situacoes reais.','conversation',4,true)
+on conflict (id) do nothing;
+
+begin;
 
 update public.modules
 set title = 'A2 - Vida, Passado e Planos',
@@ -437,3 +457,4 @@ set
   published = excluded.published;
 
 commit;
+
