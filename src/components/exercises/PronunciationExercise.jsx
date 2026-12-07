@@ -263,6 +263,14 @@ export default function PronunciationExercise({ exercise, onFinish }) {
             </p>
           </div>
 
+          {(result.raw || result.model) && (
+            <div className="rounded-2xl border border-slate-200 bg-slate-50 p-3">
+              <p className="text-xs font-bold text-slate-600">Resposta bruta da IA</p>
+              <p className="mt-1 break-words text-xs text-slate-500">{result.raw}</p>
+              <p className="mt-1 text-xs text-slate-400">modelo: {result.model} · fim: {result.finishReason}</p>
+            </div>
+          )}
+
           {result.feedback && <Alert variant="info">{result.feedback}</Alert>}
 
           {result.tips?.length > 0 && (

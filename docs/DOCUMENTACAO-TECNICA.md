@@ -1,9 +1,9 @@
 # DOCUMENTACAO TECNICA - ENGLISH AI
 
 Gerada automaticamente por scripts/atualizar-kit.ps1
-Data: 2026-12-07 20:16
+Data: 2026-12-07 20:26
 Branch: main
-Ultimo commit: 0566c99 2026-12-07 Kit atualizado automaticamente em 2026-12-07 20:13
+Ultimo commit: 6114ed3 2026-12-07 Kit atualizado automaticamente em 2026-12-07 20:16
 
 # BASE DE CONHECIMENTO - ENGLISH AI
 
@@ -233,6 +233,7 @@ TEMPLATE-novo-conteudo.sql
 ANEXO E - HISTORICO GIT (ultimos 25 commits)
 ============================================================
 
+6114ed3 Kit atualizado automaticamente em 2026-12-07 20:16
 0566c99 Kit atualizado automaticamente em 2026-12-07 20:13
 7548edf Kit atualizado automaticamente em 2026-12-07 20:06
 52070ee Kit atualizado automaticamente em 2026-12-07 20:01
@@ -257,7 +258,6 @@ a128aab Docs: handoff para continuar desenvolvimento com qualquer IA
 b726a54 Conteudo: modulos 3 e 4 + template de crescimento
 c2f2b91 PWA: icones PNG 192/512/180 e manifest atualizado
 747e0e1 Remove vercel.json invalido
-dd1a987 English AI - projeto inicial
 
 ============================================================
 ANEXO F - ESTADO ATUAL E PROXIMAS TAREFAS

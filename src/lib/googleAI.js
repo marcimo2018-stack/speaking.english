@@ -1,4 +1,4 @@
-﻿import { supabase } from './supabase.js';
+import { supabase } from './supabase.js';
 
 function clampScore(value) {
   const score = Number.parseInt(value, 10);

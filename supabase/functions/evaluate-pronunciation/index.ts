@@ -17,6 +17,15 @@ function clampScore(value: unknown) {
   return Math.max(0, Math.min(100, score));
 }
 
+function sleep(ms: number) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function extractText(data: any) {
+  const parts = data?.candidates?.[0]?.content?.parts ?? [];
+  return parts.map((part: any) => part?.text ?? '').join('').trim();
+}
+
 function parseJson(raw: string) {
   const cleaned = String(raw ?? '')
     .replace(/\u0060{3}json/gi, '')
@@ -37,10 +46,6 @@ function parseJson(raw: string) {
     }
     return {};
   }
-}
-
-function sleep(ms: number) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 async function callGemini(apiKey: string, payload: unknown) {
@@ -67,13 +72,13 @@ async function callGemini(apiKey: string, payload: unknown) {
       );
 
       if (response.ok) {
-        return await response.json();
+        const data = await response.json();
+        return { data, model };
       }
 
       lastDetail = await response.text();
 
       const retryable = response.status === 503 || response.status === 429 || response.status === 500;
-
       if (!retryable) break;
 
       await sleep(700 * (attempt + 1));
@@ -102,25 +107,19 @@ Deno.serve(async (req) => {
       return json({ ok: false, error: 'Áudio ou frase esperada ausente.' }, 400);
     }
 
-    const rubric = ['b2', 'c1', 'c2'].includes(cefrLevel)
-      ? 'Avalie também naturalidade, ritmo e entonação.'
-      : cefrLevel === 'b1'
-        ? 'Avalie clareza, ritmo e pronúncia de palavras-chave.'
-        : 'Priorize inteligibilidade: o aluno conseguiu ser entendido?';
-
     const prompt = [
-      'Você é um avaliador de pronúncia de inglês para alunos brasileiros.',
-      'O aluno deveria dizer: "' + expectedPhrase + '".',
-      translationHint ? 'Tradução de referência: ' + translationHint + '.' : '',
+      'Você avalia pronúncia de inglês de alunos brasileiros.',
+      'Frase que o aluno deveria dizer: "' + expectedPhrase + '".',
+      translationHint ? 'Tradução: ' + translationHint + '.' : '',
       'Nível CEFR: ' + cefrLevel + '.',
-      rubric,
-      'Transcreva exatamente o que ouvir no áudio.',
-      'Responda somente com JSON válido, sem markdown.',
-      'Formato: {"transcript":"string","score":0,"feedback":"string","tips":["string"]}',
-      'score: inteiro de 0 a 100. feedback e tips em português.'
+      'PASSO 1: transcreva literalmente o que você ouve no áudio, mesmo se a pronúncia estiver ruim ou incompleta.',
+      'PASSO 2: compare com a frase esperada e dê uma nota de 0 a 100.',
+      'IMPORTANTE: nunca deixe transcript vazio se houver qualquer voz no áudio. Escreva o que ouviu, mesmo aproximado.',
+      'Só use transcript vazio se o áudio for realmente silêncio.',
+      'feedback: uma frase curta em português. tips: até 3 dicas curtas em português.'
     ].filter(Boolean).join('\n');
 
-    const data = await callGemini(apiKey, {
+    const { data, model } = await callGemini(apiKey, {
       contents: [
         {
           role: 'user',
@@ -130,30 +129,44 @@ Deno.serve(async (req) => {
           ]
         }
       ],
-      generationConfig: { temperature: 0.2, maxOutputTokens: 600 }
+      generationConfig: {
+        temperature: 0.2,
+        maxOutputTokens: 1024,
+        responseMimeType: 'application/json',
+        responseSchema: {
+          type: 'OBJECT',
+          properties: {
+            transcript: { type: 'STRING' },
+            score: { type: 'INTEGER' },
+            feedback: { type: 'STRING' },
+            tips: { type: 'ARRAY', items: { type: 'STRING' } }
+          },
+          required: ['transcript', 'score', 'feedback', 'tips']
+        }
+      }
     });
 
-    const rawText = (data?.candidates?.[0]?.content?.parts ?? [])
-      .map((part: any) => part?.text ?? '')
-      .join('');
-
+    const rawText = extractText(data);
     const parsed = parseJson(rawText);
+
+    const transcript = String(parsed?.transcript ?? '').trim();
+    const score = clampScore(parsed?.score);
 
     return json({
       ok: true,
-      transcript: parsed?.transcript ?? '',
-      score: clampScore(parsed?.score),
-      feedback: parsed?.feedback ?? 'Avaliação concluída.',
-      tips: Array.isArray(parsed?.tips) ? parsed.tips.filter(Boolean) : []
+      transcript,
+      score,
+      feedback: parsed?.feedback ?? (transcript ? 'Avaliação concluída.' : 'Não foi possível entender o áudio.'),
+      tips: Array.isArray(parsed?.tips) ? parsed.tips.filter(Boolean) : [],
+      raw: rawText.slice(0, 600),
+      model,
+      finishReason: data?.candidates?.[0]?.finishReason ?? ''
     });
   } catch (error) {
     const message = String(error?.message ?? '');
 
     if (message.startsWith('IA_OCUPADA')) {
-      return json({
-        ok: false,
-        error: 'A IA está sobrecarregada agora. Toque em Reenviar áudio em alguns segundos.'
-      });
+      return json({ ok: false, error: 'A IA está sobrecarregada agora. Toque em Reenviar áudio em alguns segundos.' });
     }
 
     return json({ ok: false, error: message || 'Erro interno na avaliação.' });
