@@ -1,5 +1,5 @@
 ﻿import { useEffect, useMemo, useState } from 'react';
-import { GraduationCap, LogOut, Loader2 } from 'lucide-react';
+import { GraduationCap, LogOut, Loader2, Flame, Zap } from 'lucide-react';
 import {
   isSupabaseConfigured,
   getLearningPath,
@@ -15,6 +15,7 @@ import HomeScreen from './components/HomeScreen.jsx';
 import LessonScreen from './components/LessonScreen.jsx';
 import ExercisePlayer from './components/ExercisePlayer.jsx';
 import { Button } from './components/ui.jsx';
+import { computeStats } from './lib/utils.js';
 
 function mapSupabaseUser(user) {
   return {
@@ -143,6 +144,11 @@ export default function App() {
 
   const exercise = selectedLesson?.exercises?.[exerciseIndex] ?? null;
 
+  const stats = useMemo(
+    () => computeStats(progressMap, modules),
+    [progressMap, modules]
+  );
+
   async function handleSaveProgress({ exerciseId, score, completed, lastResult }) {
     if (!profile) {
       throw new Error('Nenhum perfil ativo.');
@@ -177,9 +183,14 @@ export default function App() {
     setProgressMap({});
   }
 
+  function handleSelectLesson(lessonId, index) {
+    setSelectedLessonId(lessonId);
+    setExerciseIndex(index ?? null);
+  }
+
   if (authLoading) {
     return (
-      <div className="flex min-h-full items-center justify-center bg-slate-50">
+      <div className="flex min-h-full items-center justify-center">
         <div className="flex flex-col items-center gap-3 text-slate-600">
           <Loader2 className="animate-spin" size={32} />
           <p className="font-medium">Carregando English AI...</p>
@@ -201,17 +212,14 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-full bg-slate-50">
+    <div className="min-h-full">
       <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur">
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-3">
           <button
             className="flex items-center gap-2 text-left"
-            onClick={() => {
-              setSelectedLessonId(null);
-              setExerciseIndex(null);
-            }}
+            onClick={() => handleSelectLesson(null, null)}
           >
-            <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-blue-600 text-white shadow-sm">
+            <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-600 to-violet-600 text-white shadow-sm">
               <GraduationCap size={20} />
             </span>
             <span>
@@ -224,10 +232,20 @@ export default function App() {
             </span>
           </button>
 
-          <Button variant="ghost" size="sm" onClick={handleSignOut}>
-            <LogOut size={16} />
-            Sair
-          </Button>
+          <div className="flex items-center gap-2">
+            <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-600">
+              <Flame size={14} />
+              {stats.streak}
+            </span>
+            <span className="hidden sm:inline-flex items-center gap-1 rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-blue-600">
+              <Zap size={14} />
+              {stats.xp} XP
+            </span>
+            <Button variant="ghost" size="sm" onClick={handleSignOut}>
+              <LogOut size={16} />
+              Sair
+            </Button>
+          </div>
         </div>
       </header>
 
@@ -254,10 +272,8 @@ export default function App() {
             loading={modulesLoading}
             error={modulesError}
             progressMap={progressMap}
-            onSelectLesson={(lessonId) => {
-              setSelectedLessonId(lessonId);
-              setExerciseIndex(null);
-            }}
+            profile={profile}
+            onSelectLesson={handleSelectLesson}
           />
         )}
       </main>

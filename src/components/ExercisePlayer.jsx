@@ -1,10 +1,26 @@
 ﻿import { useState } from 'react';
-import { ArrowLeft, ArrowRight, RefreshCcw, Loader2 } from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  RefreshCcw,
+  Loader2,
+  Puzzle,
+  Headphones,
+  Mic,
+  Star,
+  Zap
+} from 'lucide-react';
 import { Button, Card, Badge, Alert } from './ui.jsx';
-import { getExerciseTypeLabel } from '../lib/utils.js';
+import { getExerciseTypeLabel, cn } from '../lib/utils.js';
 import DragDropExercise from './exercises/DragDropExercise.jsx';
 import DictationExercise from './exercises/DictationExercise.jsx';
 import PronunciationExercise from './exercises/PronunciationExercise.jsx';
+
+const typeIcons = {
+  drag_drop: Puzzle,
+  dictation: Headphones,
+  pronunciation: Mic
+};
 
 export default function ExercisePlayer({
   exercise,
@@ -18,6 +34,8 @@ export default function ExercisePlayer({
   const [saved, setSaved] = useState(null);
   const [saveError, setSaveError] = useState('');
   const [attemptKey, setAttemptKey] = useState(0);
+
+  const TypeIcon = typeIcons[exercise.type] ?? Puzzle;
 
   async function handleFinish(score, completed, lastResult) {
     setSaving(true);
@@ -62,16 +80,28 @@ export default function ExercisePlayer({
   if (saved) {
     return (
       <div className="mx-auto max-w-3xl">
-        <Card className="p-8 text-center">
-          <Badge className={saved.completed ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}>
+        <Card className="animate-pop-in p-8 text-center">
+          <Badge
+            className={
+              saved.completed
+                ? 'bg-emerald-50 text-emerald-700'
+                : 'bg-amber-50 text-amber-700'
+            }
+          >
             {saved.completed ? 'Exercício concluído' : 'Exercício registrado'}
           </Badge>
 
           <p className="mt-6 text-6xl font-extrabold text-slate-900">{saved.score}%</p>
-          <p className="mt-3 text-lg font-semibold text-slate-600">
+
+          <p className="mt-3 inline-flex items-center gap-1 rounded-full bg-blue-50 px-4 py-2 text-sm font-extrabold text-blue-700">
+            <Zap size={16} />
+            +{saved.score} XP
+          </p>
+
+          <p className="mt-4 text-lg font-semibold text-slate-600">
             {saved.completed
               ? 'Excelente! Você concluiu este exercício.'
-              : 'Bom treino! Você pode tentar novamente para melhorar a pontuação.'}
+              : 'Bom treino! Tente novamente para melhorar sua pontuação.'}
           </p>
 
           <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
@@ -101,11 +131,23 @@ export default function ExercisePlayer({
           <ArrowLeft size={16} />
           Voltar
         </Button>
-        <div className="text-right">
-          <p className="text-xs font-semibold uppercase text-slate-400">{lessonTitle}</p>
-          <p className="text-sm font-bold text-slate-700">{exercise.title}</p>
+
+        <div className="flex items-center gap-2">
+          <span className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1 text-xs font-bold text-slate-600 shadow-sm">
+            <TypeIcon size={14} />
+            {getExerciseTypeLabel(exercise.type)}
+          </span>
+          <span className="inline-flex items-center gap-0.5 rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-600">
+            {Array.from({ length: exercise.difficulty || 1 }).map((item, index) => (
+              <Star key={index} size={12} fill="currentColor" />
+            ))}
+          </span>
         </div>
       </div>
+
+      <p className="mb-3 text-right text-xs font-semibold uppercase tracking-wide text-slate-400">
+        {lessonTitle}
+      </p>
 
       {saveError && (
         <Alert variant="error" className="mb-4">
@@ -113,17 +155,19 @@ export default function ExercisePlayer({
         </Alert>
       )}
 
-      {exercise.type === 'drag_drop' && (
-        <DragDropExercise key={attemptKey} exercise={exercise} onFinish={handleFinish} />
-      )}
+      <div className="animate-fade-in-up">
+        {exercise.type === 'drag_drop' && (
+          <DragDropExercise key={attemptKey} exercise={exercise} onFinish={handleFinish} />
+        )}
 
-      {exercise.type === 'dictation' && (
-        <DictationExercise key={attemptKey} exercise={exercise} onFinish={handleFinish} />
-      )}
+        {exercise.type === 'dictation' && (
+          <DictationExercise key={attemptKey} exercise={exercise} onFinish={handleFinish} />
+        )}
 
-      {exercise.type === 'pronunciation' && (
-        <PronunciationExercise key={attemptKey} exercise={exercise} onFinish={handleFinish} />
-      )}
+        {exercise.type === 'pronunciation' && (
+          <PronunciationExercise key={attemptKey} exercise={exercise} onFinish={handleFinish} />
+        )}
+      </div>
     </div>
   );
 }

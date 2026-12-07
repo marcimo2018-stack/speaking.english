@@ -9,11 +9,11 @@ export function Button({
 }) {
   const variants = {
     primary:
-      'bg-blue-600 text-white hover:bg-blue-700 active:bg-blue-800 shadow-sm',
+      'bg-gradient-to-r from-blue-600 to-indigo-600 text-white hover:from-blue-700 hover:to-indigo-700 shadow-sm',
     success:
-      'bg-emerald-600 text-white hover:bg-emerald-700 active:bg-emerald-800 shadow-sm',
+      'bg-gradient-to-r from-emerald-600 to-teal-600 text-white hover:from-emerald-700 hover:to-teal-700 shadow-sm',
     danger:
-      'bg-rose-600 text-white hover:bg-rose-700 active:bg-rose-800 shadow-sm',
+      'bg-gradient-to-r from-rose-600 to-red-600 text-white hover:from-rose-700 hover:to-red-700 shadow-sm',
     outline:
       'border border-slate-300 bg-white text-slate-800 hover:bg-slate-50 active:bg-slate-100',
     ghost:
@@ -29,7 +29,7 @@ export function Button({
   return (
     <button
       className={cn(
-        'inline-flex items-center justify-center font-semibold transition disabled:opacity-50 disabled:cursor-not-allowed',
+        'inline-flex items-center justify-center font-semibold transition app-card-hover disabled:opacity-50 disabled:cursor-not-allowed',
         variants[variant],
         sizes[size],
         className
@@ -43,7 +43,12 @@ export function Button({
 
 export function Card({ className = '', children }) {
   return (
-    <div className={cn('rounded-3xl border border-slate-200 bg-white shadow-sm', className)}>
+    <div
+      className={cn(
+        'rounded-3xl border border-slate-200 bg-white shadow-sm',
+        className
+      )}
+    >
       {children}
     </div>
   );
@@ -68,9 +73,55 @@ export function ProgressBar({ value = 0, className = '' }) {
   return (
     <div className={cn('h-3 w-full overflow-hidden rounded-full bg-slate-200', className)}>
       <div
-        className="h-full rounded-full bg-emerald-500 transition-all"
+        className="h-full rounded-full bg-gradient-to-r from-emerald-400 to-teal-500 transition-all duration-700"
         style={{ width: `${safeValue}%` }}
       />
+    </div>
+  );
+}
+
+export function ProgressRing({
+  value = 0,
+  size = 64,
+  stroke = 8,
+  className = '',
+  children
+}) {
+  const safeValue = Math.max(0, Math.min(100, Number(value) || 0));
+  const radius = (size - stroke) / 2;
+  const circumference = 2 * Math.PI * radius;
+  const offset = circumference - (safeValue / 100) * circumference;
+
+  return (
+    <div
+      className={cn('relative inline-flex items-center justify-center', className)}
+      style={{ width: size, height: size }}
+    >
+      <svg width={size} height={size} className="-rotate-90">
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={radius}
+          stroke="rgba(255,255,255,0.25)"
+          strokeWidth={stroke}
+          fill="none"
+        />
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={radius}
+          stroke="currentColor"
+          strokeWidth={stroke}
+          fill="none"
+          strokeLinecap="round"
+          strokeDasharray={circumference}
+          strokeDashoffset={offset}
+          className="transition-all duration-700"
+        />
+      </svg>
+      <div className="absolute inset-0 flex items-center justify-center">
+        {children}
+      </div>
     </div>
   );
 }
@@ -84,7 +135,13 @@ export function Alert({ variant = 'info', className = '', children }) {
   };
 
   return (
-    <div className={cn('rounded-2xl border px-4 py-3 text-sm font-medium', variants[variant], className)}>
+    <div
+      className={cn(
+        'rounded-2xl border px-4 py-3 text-sm font-medium',
+        variants[variant],
+        className
+      )}
+    >
       {children}
     </div>
   );
