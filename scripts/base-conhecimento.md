@@ -20,7 +20,7 @@ Codigo:   GitHub marcimo2018-stack/speaking.english (branch main)
 Frontend: Vercel projeto speaking-english
           https://speaking-english-psi.vercel.app
 Banco:    Supabase projeto oficial = subdominio de VITE_SUPABASE_URL
-          (existe um projeto antigo ABANDONADO: lkaftlnzvehgtgfytawd)
+          (projeto oficial: lkaftlnzvehgtgfytawd - Speaking English)
 IA:       Google Gemini, modelo em VITE_GEMINI_MODEL
 
 ## Variaveis de ambiente
@@ -108,3 +108,4 @@ relation public.modules does not exist -> SQL nao rodado ou projeto errado
 Aviso .env so online -> build sem variaveis / redeploy com cache
 Site preso em versao antiga -> service worker (janela anonima)
 Erro de sintaxe no Supabase -> comando PowerShell colado no SQL Editor
+

@@ -1,7 +1,7 @@
 # HANDOFF - CONTINUAR COM QUALQUER IA
 
-Gerado automaticamente em 2026-12-07 18:21
-Branch: main | Ultimo commit: fcacb4c 2026-12-07 Kit atualizado automaticamente em 2026-12-07 18:02
+Gerado automaticamente em 2026-12-07 19:37
+Branch: main | Ultimo commit: 44c8599 2026-12-07 Fix: adiciona PlacementScreen e corrige build
 
 ## 1. O que enviar para a nova IA
 
@@ -38,30 +38,34 @@ Ao fechar cada bloco: rodar scripts/atualizar-kit.ps1.
 
 # ESTADO DO PROJETO
 
+## Sistema funcionando
+- PWA, login, visitante, nivelamento CEFR, travas 80%
+- A1 completo: 10 licoes com Input/Estrutura/Output
+- 3 tipos de exercicio funcionando
+- Tutor IA e pronuncia via Supabase Edge Functions
+- Estatisticas e 12 conquistas
+
+## Projeto oficial
+- Supabase: lkaftlnzvehgtgfytawd (Speaking English)
+- Vercel: speaking-english
+- URL: https://speaking-english-psi.vercel.app
+- GitHub: marcimo2018-stack/speaking.english
+
 ## Tarefa atual
-- Conteudo A2 completo ou dominio proprio.
+- Bloco 13: Conteudo A2 completo (10 licoes)
 
-## Concluido
-- Blocos 1 a 11 + SQL 001/003/004
-- Bloco 12A: Estatisticas e Conquistas
-- Bloco 12B: Tutor IA + pronuncia via Supabase Edge Functions
-
-## Fila de proximas tarefas
-- Conteudo A2 completo
-- Dominio proprio + Site URL/Redirects no Supabase Auth
+## Fila
+- Bloco 14: Dominio proprio
+- Bloco 15: Revisao espacada de exercicios errados
 - Modulos B1/B2/C1/C2
-- Revisao espacada de exercicios errados
 - Testes automatizados
-- Remover VITE_GEMINI_API_KEY do frontend/Vercel (opcional, ja nao e usada)
 
 ## Avisos para a proxima IA
-- Supabase oficial = subdominio de VITE_SUPABASE_URL
-- Projeto lkaftlnzvehgtgfytawd esta ABANDONADO
-- Edge Functions publicadas: tutor e evaluate-pronunciation
-- Secret no servidor: GEMINI_API_KEY e GEMINI_MODEL
-- Tutor exige login; pronuncia funciona para visitante
-- googleAI.js nao usa mais chave Gemini no frontend
-- Dominio: media das ultimas 3 tentativas >= 80% por exercicio
+- Edge Functions publicadas: tutor, evaluate-pronunciation
+- Secrets no servidor: GEMINI_API_KEY, GEMINI_MODEL
+- Tutor exige login; pronuncia aceita visitante
+- Dominio: media das ultimas 3 tentativas >= 80%
+- Scripts uteis: scripts/sincronizar-tudo.ps1 e scripts/atualizar-kit.ps1
 
 
 ## 4. Ritual de fechamento de sessao

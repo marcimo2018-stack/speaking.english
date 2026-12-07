@@ -1,9 +1,9 @@
 # DOCUMENTACAO TECNICA - ENGLISH AI
 
 Gerada automaticamente por scripts/atualizar-kit.ps1
-Data: 2026-12-07 18:21
+Data: 2026-12-07 19:37
 Branch: main
-Ultimo commit: fcacb4c 2026-12-07 Kit atualizado automaticamente em 2026-12-07 18:02
+Ultimo commit: 44c8599 2026-12-07 Fix: adiciona PlacementScreen e corrige build
 
 # BASE DE CONHECIMENTO - ENGLISH AI
 
@@ -27,7 +27,7 @@ Codigo:   GitHub marcimo2018-stack/speaking.english (branch main)
 Frontend: Vercel projeto speaking-english
           https://speaking-english-psi.vercel.app
 Banco:    Supabase projeto oficial = subdominio de VITE_SUPABASE_URL
-          (existe um projeto antigo ABANDONADO: lkaftlnzvehgtgfytawd)
+          (projeto oficial: lkaftlnzvehgtgfytawd - Speaking English)
 IA:       Google Gemini, modelo em VITE_GEMINI_MODEL
 
 ## Variaveis de ambiente
@@ -117,6 +117,7 @@ Site preso em versao antiga -> service worker (janela anonima)
 Erro de sintaxe no Supabase -> comando PowerShell colado no SQL Editor
 
 
+
 ============================================================
 ANEXO A - ARVORE DE ARQUIVOS (automatico)
 ============================================================
@@ -146,10 +147,13 @@ public\icon-maskable-512.png
 public\icons.svg
 README.md
 scripts
+scripts\.supabase-token
 scripts\atualizar-kit.ps1
 scripts\base-conhecimento.md
 scripts\generate-icons.mjs
 scripts\gerar-zip-handoff.ps1
+scripts\sincronizar-tudo.ps1
+scripts\sql-base.sql
 src
 src\App.css
 src\App.jsx
@@ -166,6 +170,7 @@ src\components\exercises\DragDropExercise.jsx
 src\components\exercises\PronunciationExercise.jsx
 src\components\HomeScreen.jsx
 src\components\LessonScreen.jsx
+src\components\PlacementScreen.jsx
 src\components\StatsScreen.jsx
 src\components\TutorScreen.jsx
 src\components\ui.jsx
@@ -177,9 +182,13 @@ src\lib\tutor.js
 src\lib\utils.js
 src\main.jsx
 supabase
+supabase\.temp
+supabase\.temp\cli-latest
+supabase\.temp\linked-project.json
 supabase\002-modulos-3-e-4.sql
 supabase\003-fundacao-cefr.sql
 supabase\004-conteudo-a1-completo.sql
+supabase\005-reparo-estado.sql
 supabase\functions
 supabase\functions\evaluate-pronunciation
 supabase\functions\evaluate-pronunciation\index.ts
@@ -211,12 +220,16 @@ ANEXO D - ARQUIVOS SQL DE CONTEUDO
 002-modulos-3-e-4.sql
 003-fundacao-cefr.sql
 004-conteudo-a1-completo.sql
+005-reparo-estado.sql
 TEMPLATE-novo-conteudo.sql
 
 ============================================================
 ANEXO E - HISTORICO GIT (ultimos 25 commits)
 ============================================================
 
+44c8599 Fix: adiciona PlacementScreen e corrige build
+145de53 force deploy
+a0f0ca7 Kit atualizado automaticamente em 2026-12-07 18:21
 fcacb4c Kit atualizado automaticamente em 2026-12-07 18:02
 dccce89 Kit atualizado automaticamente em 2026-12-07 18:01
 e4ba8ce Kit atualizado automaticamente em 2026-12-07 18:01
@@ -238,28 +251,32 @@ ANEXO F - ESTADO ATUAL E PROXIMAS TAREFAS
 
 # ESTADO DO PROJETO
 
+## Sistema funcionando
+- PWA, login, visitante, nivelamento CEFR, travas 80%
+- A1 completo: 10 licoes com Input/Estrutura/Output
+- 3 tipos de exercicio funcionando
+- Tutor IA e pronuncia via Supabase Edge Functions
+- Estatisticas e 12 conquistas
+
+## Projeto oficial
+- Supabase: lkaftlnzvehgtgfytawd (Speaking English)
+- Vercel: speaking-english
+- URL: https://speaking-english-psi.vercel.app
+- GitHub: marcimo2018-stack/speaking.english
+
 ## Tarefa atual
-- Conteudo A2 completo ou dominio proprio.
+- Bloco 13: Conteudo A2 completo (10 licoes)
 
-## Concluido
-- Blocos 1 a 11 + SQL 001/003/004
-- Bloco 12A: Estatisticas e Conquistas
-- Bloco 12B: Tutor IA + pronuncia via Supabase Edge Functions
-
-## Fila de proximas tarefas
-- Conteudo A2 completo
-- Dominio proprio + Site URL/Redirects no Supabase Auth
+## Fila
+- Bloco 14: Dominio proprio
+- Bloco 15: Revisao espacada de exercicios errados
 - Modulos B1/B2/C1/C2
-- Revisao espacada de exercicios errados
 - Testes automatizados
-- Remover VITE_GEMINI_API_KEY do frontend/Vercel (opcional, ja nao e usada)
 
 ## Avisos para a proxima IA
-- Supabase oficial = subdominio de VITE_SUPABASE_URL
-- Projeto lkaftlnzvehgtgfytawd esta ABANDONADO
-- Edge Functions publicadas: tutor e evaluate-pronunciation
-- Secret no servidor: GEMINI_API_KEY e GEMINI_MODEL
-- Tutor exige login; pronuncia funciona para visitante
-- googleAI.js nao usa mais chave Gemini no frontend
-- Dominio: media das ultimas 3 tentativas >= 80% por exercicio
+- Edge Functions publicadas: tutor, evaluate-pronunciation
+- Secrets no servidor: GEMINI_API_KEY, GEMINI_MODEL
+- Tutor exige login; pronuncia aceita visitante
+- Dominio: media das ultimas 3 tentativas >= 80%
+- Scripts uteis: scripts/sincronizar-tudo.ps1 e scripts/atualizar-kit.ps1
 
