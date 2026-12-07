@@ -109,3 +109,4 @@ Aviso .env so online -> build sem variaveis / redeploy com cache
 Site preso em versao antiga -> service worker (janela anonima)
 Erro de sintaxe no Supabase -> comando PowerShell colado no SQL Editor
 
+

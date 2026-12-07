@@ -1,9 +1,9 @@
 # DOCUMENTACAO TECNICA - ENGLISH AI
 
 Gerada automaticamente por scripts/atualizar-kit.ps1
-Data: 2026-12-07 19:37
+Data: 2026-12-07 19:39
 Branch: main
-Ultimo commit: 44c8599 2026-12-07 Fix: adiciona PlacementScreen e corrige build
+Ultimo commit: 90892a1 2026-12-07 Kit atualizado automaticamente em 2026-12-07 19:37
 
 # BASE DE CONHECIMENTO - ENGLISH AI
 
@@ -118,6 +118,7 @@ Erro de sintaxe no Supabase -> comando PowerShell colado no SQL Editor
 
 
 
+
 ============================================================
 ANEXO A - ARVORE DE ARQUIVOS (automatico)
 ============================================================
@@ -227,6 +228,7 @@ TEMPLATE-novo-conteudo.sql
 ANEXO E - HISTORICO GIT (ultimos 25 commits)
 ============================================================
 
+90892a1 Kit atualizado automaticamente em 2026-12-07 19:37
 44c8599 Fix: adiciona PlacementScreen e corrige build
 145de53 force deploy
 a0f0ca7 Kit atualizado automaticamente em 2026-12-07 18:21
