@@ -1,14 +1,15 @@
 ﻿# English AI — Speaking English
 
-PWA (Progressive Web App) para ensino simplificado de inglês, com exercícios
-interativos de gramática e conversação, ditado com áudio e avaliação de
-pronúncia por IA (Google Gemini).
+PWA para ensino simplificado de inglês com exercícios interativos
+(gramática e conversação), ditado com áudio e avaliação de pronúncia
+por IA (Google Gemini).
 
 ## Links rápidos
 
 - Produção: https://speaking-english-psi.vercel.app
-- Repositório: https://github.com/marcimo2018-stack/speaking.english (branch main)
+- Repositório: https://github.com/marcimo2018-stack/speaking.english (main)
 - Documentação completa: docs/DOCUMENTACAO-TECNICA.md
+- Continuar com outra IA: docs/HANDOFF-PARA-NOVA-IA.md
 
 ## Rodar localmente
 
@@ -24,17 +25,8 @@ pronúncia por IA (Google Gemini).
 
 Vercel (frontend React/PWA) + Supabase (Postgres + Auth + RLS) + Google Gemini (pronúncia)
 
-## Status atual
+## Kit de continuidade
 
-- [x] PWA instalável com atualização automática (autoUpdate)
-- [x] Login por e-mail/senha e modo visitante
-- [x] 4 módulos, 8 lições e 24 exercícios no banco
-- [x] 3 tipos de exercício: drag_drop, dictation, pronunciation
-- [x] Gamificação: XP, nível, sequência de dias e progresso
-- [ ] Tela de estatísticas e conquistas (próximo passo - Bloco 6 de código)
-- [ ] Chave da Gemini protegida via Supabase Edge Function (próximo passo)
+Para gerar o zip do código (sem node_modules/dist/.env):
 
-## Regra de ouro
-
-Código/interface atualiza com git push (Vercel publica sozinho).
-Conteúdo pedagógico atualiza com SQL no Supabase (sem deploy).
+    powershell -ExecutionPolicy Bypass -File scripts\gerar-zip-handoff.ps1
