@@ -2,8 +2,8 @@
 
 ## Sistema funcionando
 - PWA, login, visitante, nivelamento CEFR, travas 80%
-- A1 (10), A2 (10), B1 (10) + conversacao A1/A2
-- Pronuncia: WAV 16kHz + resposta JSON estruturada + retry/fallback
+- A1 (10), A2 (10), B1 (10), B2 (10) + conversacao A1/A2
+- Pronuncia: WAV 16kHz + JSON estruturado + retry/fallback
 - Tutor IA, revisao espacada, estatisticas, conquistas
 
 ## Projeto oficial
@@ -12,10 +12,10 @@
 - URL: https://speaking-english-psi.vercel.app
 
 ## Tarefa atual
-- Bloco 18: Conteudo B2 ou Dominio proprio
+- Bloco 19: Conteudo C1 ou Dominio proprio ou Modo exploracao
 
 ## Avisos para a proxima IA
-- SQL B1 em supabase/008-conteudo-b1.sql
-- Gemini: usar responseMimeType application/json + responseSchema
+- SQL B2 em supabase/009-conteudo-b2.sql
+- B2+ tem explanation_pt nulo e instrucoes em ingles
+- Gemini: responseMimeType application/json + responseSchema
 - Sempre converter audio para WAV antes de enviar
-- Edge Functions com retry e fallback de modelo

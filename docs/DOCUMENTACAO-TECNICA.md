@@ -1,9 +1,9 @@
 # DOCUMENTACAO TECNICA - ENGLISH AI
 
 Gerada automaticamente por scripts/atualizar-kit.ps1
-Data: 2026-12-07 20:29
+Data: 2026-12-07 20:34
 Branch: main
-Ultimo commit: 4993773 2026-12-07 Kit atualizado automaticamente em 2026-12-07 20:26
+Ultimo commit: 76643ff 2026-12-07 Kit atualizado automaticamente em 2026-12-07 20:29
 
 # BASE DE CONHECIMENTO - ENGLISH AI
 
@@ -194,6 +194,7 @@ supabase\005-reparo-estado.sql
 supabase\006-conteudo-a2-completo.sql
 supabase\007-normalizacao.sql
 supabase\008-conteudo-b1.sql
+supabase\009-conteudo-b2.sql
 supabase\functions
 supabase\functions\evaluate-pronunciation
 supabase\functions\evaluate-pronunciation\index.ts
@@ -229,12 +230,14 @@ ANEXO D - ARQUIVOS SQL DE CONTEUDO
 006-conteudo-a2-completo.sql
 007-normalizacao.sql
 008-conteudo-b1.sql
+009-conteudo-b2.sql
 TEMPLATE-novo-conteudo.sql
 
 ============================================================
 ANEXO E - HISTORICO GIT (ultimos 25 commits)
 ============================================================
 
+76643ff Kit atualizado automaticamente em 2026-12-07 20:29
 4993773 Kit atualizado automaticamente em 2026-12-07 20:26
 6114ed3 Kit atualizado automaticamente em 2026-12-07 20:16
 0566c99 Kit atualizado automaticamente em 2026-12-07 20:13
@@ -259,7 +262,6 @@ a128aab Docs: handoff para continuar desenvolvimento com qualquer IA
 9fb28a5 redeploy com variaveis de ambiente
 8034890 UI gamificada: dashboard, aneis de progresso e visual novo
 b726a54 Conteudo: modulos 3 e 4 + template de crescimento
-c2f2b91 PWA: icones PNG 192/512/180 e manifest atualizado
 
 ============================================================
 ANEXO F - ESTADO ATUAL E PROXIMAS TAREFAS
@@ -269,8 +271,8 @@ ANEXO F - ESTADO ATUAL E PROXIMAS TAREFAS
 
 ## Sistema funcionando
 - PWA, login, visitante, nivelamento CEFR, travas 80%
-- A1 (10), A2 (10), B1 (10) + conversacao A1/A2
-- Pronuncia: WAV 16kHz + resposta JSON estruturada + retry/fallback
+- A1 (10), A2 (10), B1 (10), B2 (10) + conversacao A1/A2
+- Pronuncia: WAV 16kHz + JSON estruturado + retry/fallback
 - Tutor IA, revisao espacada, estatisticas, conquistas
 
 ## Projeto oficial
@@ -279,11 +281,11 @@ ANEXO F - ESTADO ATUAL E PROXIMAS TAREFAS
 - URL: https://speaking-english-psi.vercel.app
 
 ## Tarefa atual
-- Bloco 18: Conteudo B2 ou Dominio proprio
+- Bloco 19: Conteudo C1 ou Dominio proprio ou Modo exploracao
 
 ## Avisos para a proxima IA
-- SQL B1 em supabase/008-conteudo-b1.sql
-- Gemini: usar responseMimeType application/json + responseSchema
+- SQL B2 em supabase/009-conteudo-b2.sql
+- B2+ tem explanation_pt nulo e instrucoes em ingles
+- Gemini: responseMimeType application/json + responseSchema
 - Sempre converter audio para WAV antes de enviar
-- Edge Functions com retry e fallback de modelo
 
