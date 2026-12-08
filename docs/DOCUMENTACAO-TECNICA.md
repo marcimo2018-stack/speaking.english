@@ -1,9 +1,9 @@
 # DOCUMENTACAO TECNICA - ENGLISH AI
 
 Gerada automaticamente por scripts/atualizar-kit.ps1
-Data: 2026-12-08 00:07
+Data: 2026-12-08 01:03
 Branch: main
-Ultimo commit: b8de8b8 2026-12-08 Kit atualizado automaticamente em 2026-12-08 00:05
+Ultimo commit: c68182f 2026-12-08 Kit atualizado automaticamente em 2026-12-08 00:07
 
 # BASE DE CONHECIMENTO - ENGLISH AI
 
@@ -151,8 +151,17 @@ scripts
 scripts\.supabase-token
 scripts\atualizar-kit.ps1
 scripts\base-conhecimento.md
+scripts\dados-exercicios
+scripts\dados-exercicios\a1.mjs
+scripts\dados-exercicios\a2.mjs
+scripts\dados-exercicios\b1.mjs
+scripts\dados-exercicios\b2.mjs
+scripts\dados-exercicios\c1.mjs
+scripts\dados-exercicios\c2.mjs
 scripts\generate-icons.mjs
+scripts\gerar-exercicios.mjs
 scripts\gerar-zip-handoff.ps1
+scripts\lib-gerador.mjs
 scripts\sincronizar-tudo.ps1
 scripts\sql-base.sql
 src
@@ -202,11 +211,27 @@ supabase\009-conteudo-b2.sql
 supabase\010-conteudo-c1.sql
 supabase\011-conteudo-c2.sql
 supabase\012-admin.sql
+supabase\013-a1-mais-exercicios.sql
+supabase\014-a2-mais-exercicios.sql
+supabase\015-b1-mais-exercicios.sql
 supabase\functions
 supabase\functions\evaluate-pronunciation
 supabase\functions\evaluate-pronunciation\index.ts
 supabase\functions\tutor
 supabase\functions\tutor\index.ts
+supabase\gerados
+supabase\gerados\exercicios-a1-parte1.sql
+supabase\gerados\exercicios-a1-parte2.sql
+supabase\gerados\exercicios-a2-parte1.sql
+supabase\gerados\exercicios-a2-parte2.sql
+supabase\gerados\exercicios-b1-parte1.sql
+supabase\gerados\exercicios-b1-parte2.sql
+supabase\gerados\exercicios-b2-parte1.sql
+supabase\gerados\exercicios-b2-parte2.sql
+supabase\gerados\exercicios-c1-parte1.sql
+supabase\gerados\exercicios-c1-parte2.sql
+supabase\gerados\exercicios-c2-parte1.sql
+supabase\gerados\exercicios-c2-parte2.sql
 supabase\TEMPLATE-novo-conteudo.sql
 vite.config.js
 
@@ -241,12 +266,16 @@ ANEXO D - ARQUIVOS SQL DE CONTEUDO
 010-conteudo-c1.sql
 011-conteudo-c2.sql
 012-admin.sql
+013-a1-mais-exercicios.sql
+014-a2-mais-exercicios.sql
+015-b1-mais-exercicios.sql
 TEMPLATE-novo-conteudo.sql
 
 ============================================================
 ANEXO E - HISTORICO GIT (ultimos 25 commits)
 ============================================================
 
+c68182f Kit atualizado automaticamente em 2026-12-08 00:07
 b8de8b8 Kit atualizado automaticamente em 2026-12-08 00:05
 79b6b99 Kit atualizado automaticamente em 2026-12-08 00:05
 e671aa0 Kit atualizado automaticamente em 2026-12-07 23:59
@@ -271,7 +300,6 @@ d1d02aa Kit atualizado automaticamente em 2026-12-07 19:51
 c8dabba Kit atualizado automaticamente em 2026-12-07 19:49
 6a2136f Kit atualizado automaticamente em 2026-12-07 19:44
 11de55d Kit atualizado automaticamente em 2026-12-07 19:39
-90892a1 Kit atualizado automaticamente em 2026-12-07 19:37
 
 ============================================================
 ANEXO F - ESTADO ATUAL E PROXIMAS TAREFAS
@@ -281,12 +309,24 @@ ANEXO F - ESTADO ATUAL E PROXIMAS TAREFAS
 
 ## Sistema funcionando
 - Escada CEFR completa A1-C2 (60 licoes) + conversacao A1/A2 (4) = 64 licoes
-- Pronuncia: WAV 16kHz + JSON estruturado + retry/fallback de modelo
-- Tutor IA via Edge Function (chave protegida no servidor)
-- Revisao espacada, estatisticas, 12 conquistas
-- Modo exploracao e nivel CEFR manual
+- Volume de exercicios ampliado por gerador (1692 gerados)
+- Pronuncia: WAV 16kHz + JSON estruturado + retry/fallback
+- Tutor IA via Edge Function (chave protegida)
+- Revisao espacada, estatisticas, conquistas
+- Modo exploracao, nivel CEFR manual
 - Painel admin de conteudo (CRUD sem SQL)
 - Backup: exportar/importar conteudo JSON e progresso CSV
+
+## Gerador de exercicios
+- Motor: scripts/gerar-exercicios.mjs
+- Helpers: scripts/lib-gerador.mjs
+- Bancos: scripts/dados-exercicios/{a1,a2,b1,b2,c1,c2}.mjs
+- Saida: supabase/gerados/exercicios-<nivel>-parteN.sql
+- IDs deterministicos (sha1) -> rodar de novo nao duplica
+- Comandos:
+    node scripts/gerar-exercicios.mjs --todos --por-licao 15
+    node scripts/gerar-exercicios.mjs --nivel a1 --por-licao 30 --inicio 26
+    node scripts/gerar-exercicios.mjs --todos --dry-run
 
 ## Projeto oficial
 - Supabase: lkaftlnzvehgtgfytawd
@@ -295,15 +335,10 @@ ANEXO F - ESTADO ATUAL E PROXIMAS TAREFAS
 - Admin: marcimo2018@gmail.com
 
 ## Tarefa atual
-- Dominio proprio ou testes automatizados
-
-## Fila
-- Testes automatizados (Vitest/Playwright)
-- Revisao espacada avancada (SM-2)
-- Relatorios de progresso por periodo
+- Ampliar bancos de frases (mais variedade) ou dominio proprio
 
 ## Avisos para a proxima IA
 - NUNCA usar $home, $profile, $host, $input, $pwd como variavel de conteudo no PowerShell
-- Gravar codigo com [System.IO.File]::WriteAllText e UTF8Encoding($false), caminho absoluto
-- Backup em src/lib/backup.js; importacao exige admin
-- RLS: escrita em conteudo apenas para quem esta em admin_users
+- Gravar codigo com [System.IO.File]::WriteAllText + UTF8Encoding($false), caminho absoluto
+- Blocos grandes devem ser divididos; verificar primeira linha apos gravar
+- RLS: escrita em conteudo apenas para admin_users
