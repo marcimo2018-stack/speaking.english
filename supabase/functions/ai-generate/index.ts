@@ -39,6 +39,7 @@ Deno.serve(async (req) => {
     if (!adminRow) return json({ error: 'Apenas administradores.' }, 403);
 
     const body = await req.json();
+    const mode = String(body?.mode ?? 'sentences');
     const topico = String(body?.topic ?? '').slice(0, 300);
     const nivel = String(body?.level ?? 'a1').toLowerCase();
     const quantidade = Math.max(1, Math.min(30, Number(body?.quantity) || 8));
@@ -47,38 +48,70 @@ Deno.serve(async (req) => {
     if (!topico) return json({ error: 'Informe o topico.' }, 400);
 
     const cfg = await loadConfig(admin);
+    const usaPortugues = ['a1', 'a2'].includes(nivel);
 
-    const sistema = [
+    const regras = [
       'Voce cria material de estudo de ingles para brasileiros, alinhado ao CEFR.',
       'Nivel alvo: ' + nivel.toUpperCase() + '.',
-      'Licao: ' + tituloLicao + '.',
-      'Gere frases naturais, gramaticalmente corretas e adequadas ao nivel.',
       'NUNCA use apostrofo simples nas frases em ingles (use do not, I am, it is).',
-      'Cada frase em ingles deve ter de 3 a 14 palavras.',
-      'A traducao em portugues deve ser natural, sem acentos problematicos.',
-      'hint e uma dica de pronuncia aproximada em portugues (opcional).',
-      'Responda somente JSON valido no formato: {"sentences":[{"pt":"...","en":"...","hint":"..."}]}'
+      'Frases em ingles com 3 a 14 palavras, naturais e corretas.',
+      'Traducoes em portugues naturais.',
+      'hint e dica de pronuncia aproximada em portugues (opcional).'
     ].join('\n');
 
-    const pedido = 'Gere ' + quantidade + ' frases sobre: ' + topico + '. Variacao de sujeito, tempo e vocabulario. Sem repetir frases.';
+    let sistema = '';
+    let pedido = '';
+
+    if (mode === 'lesson') {
+      sistema = regras + '\n' + [
+        'Voce vai criar uma LICAO COMPLETA de estudo.',
+        'input_content: dialogo ou texto curto em ingles (4 a 8 linhas), adequado ao nivel.',
+        'structure_content: explicacao do ponto gramatical e vocabulario. ' + (usaPortugues ? 'Escreva em portugues com exemplos em ingles.' : 'Escreva em ingles, com nota curta em portugues se util.'),
+        'explanation_pt: resumo de 1 a 2 frases em portugues.',
+        'can_do: objetivo comunicativo da licao (frase curta).',
+        'Responda somente JSON: {"lesson":{"title":"...","description":"...","can_do":"...","input_content":"...","structure_content":"...","explanation_pt":"..."},"sentences":[{"pt":"...","en":"...","hint":"..."}]}'
+      ].join('\n');
+      pedido = 'Crie uma licao completa sobre: ' + topico + '. Inclua ' + quantidade + ' frases de pratica variadas.';
+    } else {
+      sistema = regras + '\nResponda somente JSON: {"sentences":[{"pt":"...","en":"...","hint":"..."}]}';
+      pedido = 'Licao: ' + tituloLicao + '. Gere ' + quantidade + ' frases sobre: ' + topico + '. Varie sujeito, tempo e vocabulario. Sem repetir.';
+    }
 
     const texto = await callAI(cfg, {
       system: sistema,
       messages: [{ role: 'user', content: pedido }],
       json: true,
       temperature: 0.8,
-      maxTokens: 2200
+      maxTokens: mode === 'lesson' ? 3500 : 2200
     });
 
     const dados = extrairJson(texto);
-    const bruto = Array.isArray(dados?.sentences) ? dados.sentences : [];
+    if (!dados) return json({ error: 'A IA nao retornou JSON valido. Tente novamente ou troque o modelo.' }, 502);
 
+    const bruto = Array.isArray(dados?.sentences) ? dados.sentences : [];
     const frases = bruto
       .filter((f: any) => f?.pt && f?.en)
       .map((f: any) => ({ pt: String(f.pt).trim(), en: String(f.en).trim(), hint: String(f.hint ?? '').trim() }))
       .filter((f: any) => !f.en.includes("'") && f.en.split(/\s+/).length >= 2);
 
-    if (!frases.length) return json({ error: 'A IA nao retornou frases validas. Tente outro topico ou modelo.' }, 502);
+    if (!frases.length) return json({ error: 'Nenhuma frase valida retornada.' }, 502);
+
+    if (mode === 'lesson') {
+      const l = dados?.lesson ?? {};
+      if (!l.title || !l.structure_content) return json({ error: 'Licao incompleta retornada pela IA.' }, 502);
+      return json({
+        ok: true, provider: cfg.provider, model: cfg.model,
+        lesson: {
+          title: String(l.title).slice(0, 160),
+          description: String(l.description ?? '').slice(0, 400),
+          can_do: String(l.can_do ?? '').slice(0, 300),
+          input_content: String(l.input_content ?? ''),
+          structure_content: String(l.structure_content ?? ''),
+          explanation_pt: String(l.explanation_pt ?? '').slice(0, 500)
+        },
+        sentences: frases
+      });
+    }
 
     return json({ ok: true, provider: cfg.provider, model: cfg.model, sentences: frases });
   } catch (error) {
