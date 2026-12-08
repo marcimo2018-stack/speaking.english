@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   Compass,
@@ -7,10 +7,15 @@ import {
   Info,
   Check,
   Loader2,
-  Shield
+  Shield,
+  Download,
+  Upload,
+  FileSpreadsheet
 } from 'lucide-react';
 import { Button, Card, Badge, Alert } from './ui.jsx';
 import AdminScreen from './AdminScreen.jsx';
+import { checkIsAdmin } from '../lib/admin.js';
+import { exportContent, importContent, exportProgressCsv } from '../lib/backup.js';
 
 const LEVELS = [
   { value: 'a1', label: 'A1 - Iniciante' },
@@ -31,11 +36,22 @@ export default function SettingsScreen({
   onBack
 }) {
   const [saving, setSaving] = useState(false);
+  const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [showAdmin, setShowAdmin] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
+  const fileRef = useRef(null);
 
   const currentLevel = String(learningState?.cefr_level ?? 'a1').toLowerCase();
+
+  useEffect(() => {
+    async function load() {
+      if (profile?.is_guest) { setIsAdmin(false); return; }
+      setIsAdmin(await checkIsAdmin(profile?.id));
+    }
+    load();
+  }, [profile?.id, profile?.is_guest]);
 
   async function run(action, successMessage) {
     setSaving(true);
@@ -49,6 +65,59 @@ export default function SettingsScreen({
       setError(actionError?.message ?? 'Não foi possível salvar.');
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function handleExportContent() {
+    setBusy(true);
+    setError('');
+    setMessage('');
+
+    try {
+      const result = await exportContent();
+      setMessage('Backup gerado: ' + result.modules + ' módulos, ' + result.lessons + ' lições, ' + result.exercises + ' exercícios.');
+    } catch (exportError) {
+      setError(exportError?.message ?? 'Erro ao exportar.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleExportProgress() {
+    setBusy(true);
+    setError('');
+    setMessage('');
+
+    try {
+      const total = await exportProgressCsv(profile);
+      setMessage('CSV gerado com ' + total + ' linhas de progresso.');
+    } catch (csvError) {
+      setError(csvError?.message ?? 'Erro ao exportar progresso.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleFileChange(event) {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+
+    if (!window.confirm('Importar este backup? Itens com o mesmo ID serão atualizados. Nada é apagado.')) return;
+
+    setBusy(true);
+    setError('');
+    setMessage('');
+
+    try {
+      const text = await file.text();
+      const payload = JSON.parse(text);
+      const result = await importContent(payload);
+      setMessage('Importado: ' + result.modules + ' módulos, ' + result.lessons + ' lições, ' + result.exercises + ' exercícios. Recarregue o app.');
+    } catch (importError) {
+      setError(importError?.message ?? 'Erro ao importar.');
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -80,14 +149,14 @@ export default function SettingsScreen({
       {message && <Alert variant="success" className="mt-4">{message}</Alert>}
       {error && <Alert variant="error" className="mt-4">{error}</Alert>}
 
-      {!profile?.is_guest && (
+      {!profile?.is_guest && isAdmin && (
         <Card className="mt-4 p-5">
           <div className="flex items-center gap-2">
             <Shield size={18} className="text-emerald-600" />
             <h2 className="text-lg font-extrabold text-slate-900">Administração</h2>
           </div>
           <p className="mt-2 text-sm text-slate-600">
-            Crie e edite módulos, lições e exercícios direto pelo app. Requer conta autorizada.
+            Crie e edite módulos, lições e exercícios direto pelo app.
           </p>
           <Button className="mt-4" onClick={() => setShowAdmin(true)}>
             <Shield size={18} />
@@ -95,6 +164,50 @@ export default function SettingsScreen({
           </Button>
         </Card>
       )}
+
+      <Card className="mt-4 p-5">
+        <div className="flex items-center gap-2">
+          <Download size={18} className="text-blue-600" />
+          <h2 className="text-lg font-extrabold text-slate-900">Backup e dados</h2>
+        </div>
+
+        <p className="mt-2 text-sm text-slate-600">
+          Guarde uma cópia do conteúdo do curso e do seu progresso. O arquivo JSON pode ser
+          importado depois, inclusive em outro projeto Supabase.
+        </p>
+
+        <div className="mt-4 flex flex-col gap-3 sm:flex-row">
+          <Button variant="outline" onClick={handleExportContent} disabled={busy}>
+            {busy ? <Loader2 size={18} className="animate-spin" /> : <Download size={18} />}
+            Exportar conteúdo
+          </Button>
+
+          <Button variant="outline" onClick={handleExportProgress} disabled={busy}>
+            <FileSpreadsheet size={18} />
+            Exportar progresso CSV
+          </Button>
+
+          {isAdmin && (
+            <>
+              <Button variant="outline" onClick={() => fileRef.current?.click()} disabled={busy}>
+                <Upload size={18} />
+                Importar conteúdo
+              </Button>
+              <input
+                ref={fileRef}
+                type="file"
+                accept="application/json,.json"
+                className="hidden"
+                onChange={handleFileChange}
+              />
+            </>
+          )}
+        </div>
+
+        <p className="mt-3 text-xs text-slate-400">
+          A importação atualiza itens existentes pelo ID e cria os novos. Nada é apagado.
+        </p>
+      </Card>
 
       <Card className="mt-4 p-5">
         <div className="flex items-start justify-between gap-4">

@@ -1,9 +1,9 @@
 # DOCUMENTACAO TECNICA - ENGLISH AI
 
 Gerada automaticamente por scripts/atualizar-kit.ps1
-Data: 2026-12-08 00:05
+Data: 2026-12-08 00:07
 Branch: main
-Ultimo commit: 79b6b99 2026-12-08 Kit atualizado automaticamente em 2026-12-08 00:05
+Ultimo commit: b8de8b8 2026-12-08 Kit atualizado automaticamente em 2026-12-08 00:05
 
 # BASE DE CONHECIMENTO - ENGLISH AI
 
@@ -181,6 +181,7 @@ src\components\ui.jsx
 src\index.css
 src\lib
 src\lib\admin.js
+src\lib\backup.js
 src\lib\googleAI.js
 src\lib\supabase.js
 src\lib\tutor.js
@@ -246,6 +247,7 @@ TEMPLATE-novo-conteudo.sql
 ANEXO E - HISTORICO GIT (ultimos 25 commits)
 ============================================================
 
+b8de8b8 Kit atualizado automaticamente em 2026-12-08 00:05
 79b6b99 Kit atualizado automaticamente em 2026-12-08 00:05
 e671aa0 Kit atualizado automaticamente em 2026-12-07 23:59
 6eb75f7 Kit atualizado automaticamente em 2026-12-07 23:52
@@ -270,7 +272,6 @@ c8dabba Kit atualizado automaticamente em 2026-12-07 19:49
 6a2136f Kit atualizado automaticamente em 2026-12-07 19:44
 11de55d Kit atualizado automaticamente em 2026-12-07 19:39
 90892a1 Kit atualizado automaticamente em 2026-12-07 19:37
-44c8599 Fix: adiciona PlacementScreen e corrige build
 
 ============================================================
 ANEXO F - ESTADO ATUAL E PROXIMAS TAREFAS
@@ -279,28 +280,30 @@ ANEXO F - ESTADO ATUAL E PROXIMAS TAREFAS
 # ESTADO DO PROJETO
 
 ## Sistema funcionando
-- Escada CEFR completa: A1, A2, B1, B2, C1, C2 (10 licoes cada)
-- Conversacao A1/A2 (4 licoes) - total 64 licoes, ~192 exercicios
-- Pronuncia: WAV 16kHz + JSON estruturado + retry/fallback
-- Tutor IA, revisao espacada, estatisticas, conquistas
-- Modo exploracao e tela de Preferencias
+- Escada CEFR completa A1-C2 (60 licoes) + conversacao A1/A2 (4) = 64 licoes
+- Pronuncia: WAV 16kHz + JSON estruturado + retry/fallback de modelo
+- Tutor IA via Edge Function (chave protegida no servidor)
+- Revisao espacada, estatisticas, 12 conquistas
+- Modo exploracao e nivel CEFR manual
+- Painel admin de conteudo (CRUD sem SQL)
+- Backup: exportar/importar conteudo JSON e progresso CSV
 
 ## Projeto oficial
 - Supabase: lkaftlnzvehgtgfytawd
 - Vercel: speaking-english
 - URL: https://speaking-english-psi.vercel.app
+- Admin: marcimo2018@gmail.com
 
 ## Tarefa atual
-- Painel admin de conteudo (CRUD sem SQL)
+- Dominio proprio ou testes automatizados
 
 ## Fila
-- Dominio proprio
-- Testes automatizados
+- Testes automatizados (Vitest/Playwright)
 - Revisao espacada avancada (SM-2)
+- Relatorios de progresso por periodo
 
 ## Avisos para a proxima IA
-- Modo exploracao: localStorage english_ai_explore_<profileId>
-- getLessonLockMap e getContinueLesson aceitam exploreMode
-- Preferencias: src/components/SettingsScreen.jsx
-- Sempre gravar arquivos de codigo com UTF8Encoding($false), nunca Set-Content -Encoding UTF8
-
+- NUNCA usar $home, $profile, $host, $input, $pwd como variavel de conteudo no PowerShell
+- Gravar codigo com [System.IO.File]::WriteAllText e UTF8Encoding($false), caminho absoluto
+- Backup em src/lib/backup.js; importacao exige admin
+- RLS: escrita em conteudo apenas para quem esta em admin_users
