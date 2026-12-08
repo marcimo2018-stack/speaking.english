@@ -74,7 +74,8 @@ export async function saveLesson(payload) {
     can_do: payload.can_do ?? '',
     input_content: payload.input_content ?? '',
     structure_content: payload.structure_content ?? '',
-    explanation_pt: payload.explanation_pt ?? null
+    explanation_pt: payload.explanation_pt ?? null,
+    teach_content: payload.teach_content ?? null
   };
 
   if (payload.id) record.id = payload.id;
