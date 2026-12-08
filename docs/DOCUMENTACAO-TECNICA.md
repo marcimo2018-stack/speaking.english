@@ -1,9 +1,9 @@
 # DOCUMENTACAO TECNICA - ENGLISH AI
 
 Gerada automaticamente por scripts/atualizar-kit.ps1
-Data: 2026-12-08 01:03
+Data: 2026-12-08 01:33
 Branch: main
-Ultimo commit: c68182f 2026-12-08 Kit atualizado automaticamente em 2026-12-08 00:07
+Ultimo commit: ec6bf8b 2026-12-08 redeploy
 
 # BASE DE CONHECIMENTO - ENGLISH AI
 
@@ -214,7 +214,14 @@ supabase\012-admin.sql
 supabase\013-a1-mais-exercicios.sql
 supabase\014-a2-mais-exercicios.sql
 supabase\015-b1-mais-exercicios.sql
+supabase\016-ai-settings.sql
 supabase\functions
+supabase\functions\_shared
+supabase\functions\_shared\ai.ts
+supabase\functions\ai-config
+supabase\functions\ai-config\index.ts
+supabase\functions\ai-generate
+supabase\functions\ai-generate\index.ts
 supabase\functions\evaluate-pronunciation
 supabase\functions\evaluate-pronunciation\index.ts
 supabase\functions\tutor
@@ -269,12 +276,15 @@ ANEXO D - ARQUIVOS SQL DE CONTEUDO
 013-a1-mais-exercicios.sql
 014-a2-mais-exercicios.sql
 015-b1-mais-exercicios.sql
+016-ai-settings.sql
 TEMPLATE-novo-conteudo.sql
 
 ============================================================
 ANEXO E - HISTORICO GIT (ultimos 25 commits)
 ============================================================
 
+ec6bf8b redeploy
+aa98024 Kit atualizado automaticamente em 2026-12-08 01:03
 c68182f Kit atualizado automaticamente em 2026-12-08 00:07
 b8de8b8 Kit atualizado automaticamente em 2026-12-08 00:05
 79b6b99 Kit atualizado automaticamente em 2026-12-08 00:05
@@ -298,8 +308,6 @@ de34e13 Kit atualizado automaticamente em 2026-12-07 23:36
 52070ee Kit atualizado automaticamente em 2026-12-07 20:01
 d1d02aa Kit atualizado automaticamente em 2026-12-07 19:51
 c8dabba Kit atualizado automaticamente em 2026-12-07 19:49
-6a2136f Kit atualizado automaticamente em 2026-12-07 19:44
-11de55d Kit atualizado automaticamente em 2026-12-07 19:39
 
 ============================================================
 ANEXO F - ESTADO ATUAL E PROXIMAS TAREFAS

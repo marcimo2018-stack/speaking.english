@@ -1,7 +1,7 @@
 # HANDOFF - CONTINUAR COM QUALQUER IA
 
-Gerado automaticamente em 2026-12-08 01:03
-Branch: main | Ultimo commit: c68182f 2026-12-08 Kit atualizado automaticamente em 2026-12-08 00:07
+Gerado automaticamente em 2026-12-08 01:33
+Branch: main | Ultimo commit: ec6bf8b 2026-12-08 redeploy
 
 ## 1. O que enviar para a nova IA
 
