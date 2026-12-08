@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import { Button, Card, Badge, Alert } from './ui.jsx';
 import { supabase, getLearningPath } from '../lib/supabase.js';
+import AulaIaCard from './AulaIaCard.jsx';
 import {
   checkIsAdmin, saveModule, deleteModule, saveLesson, deleteLesson,
   saveExercise, deleteExercise, buildExerciseData
@@ -430,6 +431,10 @@ export default function AdminScreen({ profile, onBack }) {
             {!exercises.length && <p className="text-sm text-slate-500">Nenhum exercicio ainda.</p>}
           </div>
         </Card>
+      )}
+
+      {currentLesson && (
+        <AulaIaCard licao={currentLesson} modulo={currentModule} onSaved={reload} />
       )}
 
       {editing && (
