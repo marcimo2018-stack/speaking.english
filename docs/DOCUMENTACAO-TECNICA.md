@@ -1,9 +1,9 @@
 # DOCUMENTACAO TECNICA - ENGLISH AI
 
 Gerada automaticamente por scripts/atualizar-kit.ps1
-Data: 2026-12-07 20:36
+Data: 2026-12-07 23:28
 Branch: main
-Ultimo commit: 667c4e7 2026-12-07 Kit atualizado automaticamente em 2026-12-07 20:34
+Ultimo commit: 26b0022 2026-12-07 Kit atualizado automaticamente em 2026-12-07 20:36
 
 # BASE DE CONHECIMENTO - ENGLISH AI
 
@@ -239,6 +239,7 @@ TEMPLATE-novo-conteudo.sql
 ANEXO E - HISTORICO GIT (ultimos 25 commits)
 ============================================================
 
+26b0022 Kit atualizado automaticamente em 2026-12-07 20:36
 667c4e7 Kit atualizado automaticamente em 2026-12-07 20:34
 76643ff Kit atualizado automaticamente em 2026-12-07 20:29
 4993773 Kit atualizado automaticamente em 2026-12-07 20:26
@@ -263,7 +264,6 @@ a128aab Docs: handoff para continuar desenvolvimento com qualquer IA
 27235f3 Docs: documentacao tecnica completa e README
 6f2a7a2 redeploy
 9fb28a5 redeploy com variaveis de ambiente
-8034890 UI gamificada: dashboard, aneis de progresso e visual novo
 
 ============================================================
 ANEXO F - ESTADO ATUAL E PROXIMAS TAREFAS
