@@ -1,9 +1,9 @@
 # DOCUMENTACAO TECNICA - ENGLISH AI
 
 Gerada automaticamente por scripts/atualizar-kit.ps1
-Data: 2026-12-08 01:33
+Data: 2026-12-08 03:20
 Branch: main
-Ultimo commit: ec6bf8b 2026-12-08 redeploy
+Ultimo commit: 869f8cb 2026-12-08 Geracao de aulas e exercicios lendo com login do usuario
 
 # BASE DE CONHECIMENTO - ENGLISH AI
 
@@ -148,6 +148,7 @@ public\icon-maskable-512.png
 public\icons.svg
 README.md
 scripts
+scripts\.ai-enc-secret
 scripts\.supabase-token
 scripts\atualizar-kit.ps1
 scripts\base-conhecimento.md
@@ -158,12 +159,17 @@ scripts\dados-exercicios\b1.mjs
 scripts\dados-exercicios\b2.mjs
 scripts\dados-exercicios\c1.mjs
 scripts\dados-exercicios\c2.mjs
+scripts\definir-ia.mjs
+scripts\diag-ia.mjs
 scripts\generate-icons.mjs
+scripts\gerar-aulas.mjs
 scripts\gerar-exercicios.mjs
 scripts\gerar-zip-handoff.ps1
 scripts\lib-gerador.mjs
 scripts\sincronizar-tudo.ps1
 scripts\sql-base.sql
+scripts\testar-ia.mjs
+scripts\testar-provedor.mjs
 src
 src\App.css
 src\App.jsx
@@ -173,6 +179,8 @@ src\assets\react.svg
 src\assets\vite.svg
 src\components
 src\components\AdminScreen.jsx
+src\components\AulaIaCard.jsx
+src\components\AulaRica.jsx
 src\components\AuthScreen.jsx
 src\components\ExercisePlayer.jsx
 src\components\exercises
@@ -193,6 +201,7 @@ src\lib\admin.js
 src\lib\backup.js
 src\lib\googleAI.js
 src\lib\supabase.js
+src\lib\theme.js
 src\lib\tutor.js
 src\lib\utils.js
 src\main.jsx
@@ -215,6 +224,12 @@ supabase\013-a1-mais-exercicios.sql
 supabase\014-a2-mais-exercicios.sql
 supabase\015-b1-mais-exercicios.sql
 supabase\016-ai-settings.sql
+supabase\017-aula-profunda.sql
+supabase\018-ai-rpc.sql
+supabase\019-ai-rpc-fix.sql
+supabase\020-ai-runtime-config.sql
+supabase\021-ai-config-write.sql
+supabase\022-admin-write.sql
 supabase\functions
 supabase\functions\_shared
 supabase\functions\_shared\ai.ts
@@ -222,11 +237,15 @@ supabase\functions\ai-config
 supabase\functions\ai-config\index.ts
 supabase\functions\ai-generate
 supabase\functions\ai-generate\index.ts
+supabase\functions\ai-teach
+supabase\functions\ai-teach\index.ts
 supabase\functions\evaluate-pronunciation
 supabase\functions\evaluate-pronunciation\index.ts
 supabase\functions\tutor
 supabase\functions\tutor\index.ts
 supabase\gerados
+supabase\gerados\aulas-falhas.json
+supabase\gerados\definir-ia.sql
 supabase\gerados\exercicios-a1-parte1.sql
 supabase\gerados\exercicios-a1-parte2.sql
 supabase\gerados\exercicios-a2-parte1.sql
@@ -257,6 +276,7 @@ VITE_SUPABASE_URL
 VITE_SUPABASE_ANON_KEY
 VITE_GEMINI_API_KEY
 VITE_GEMINI_MODEL
+AI_ENC_SECRET
 
 ============================================================
 ANEXO D - ARQUIVOS SQL DE CONTEUDO
@@ -277,12 +297,29 @@ ANEXO D - ARQUIVOS SQL DE CONTEUDO
 014-a2-mais-exercicios.sql
 015-b1-mais-exercicios.sql
 016-ai-settings.sql
+017-aula-profunda.sql
+018-ai-rpc.sql
+019-ai-rpc-fix.sql
+020-ai-runtime-config.sql
+021-ai-config-write.sql
+022-admin-write.sql
 TEMPLATE-novo-conteudo.sql
 
 ============================================================
 ANEXO E - HISTORICO GIT (ultimos 25 commits)
 ============================================================
 
+869f8cb Geracao de aulas e exercicios lendo com login do usuario
+3d9e210 Admin: buscar modelos do provedor e escolher em lista
+ef35c3a Teste de chave com max_tokens maior e erro detalhado; script local de provedor
+04272bc Admin tem acesso livre a todos os modulos e licoes
+a2f9c57 Aula profunda em 3 chamadas curtas, erro detalhado e lote com forcar
+63e0b92 Aula longa: geracao em 3 passes, reforco de minimos, passos, vocabulario e checklist
+a94a31b Aprofundar aula com IA: individual e em lote por modulo
+76dfef7 Aula profunda: tela Aprender/Praticar e conteudo rico em A1
+1f17ee2 Tema claro/escuro com sol e lua, tipografia de aula legivel
+4e8690f Admin: gerar licao completa e exercicios com chave propria de IA
+f5a9f3b Kit atualizado automaticamente em 2026-12-08 01:33
 ec6bf8b redeploy
 aa98024 Kit atualizado automaticamente em 2026-12-08 01:03
 c68182f Kit atualizado automaticamente em 2026-12-08 00:07
@@ -297,17 +334,6 @@ e671aa0 Kit atualizado automaticamente em 2026-12-07 23:59
 de34e13 Kit atualizado automaticamente em 2026-12-07 23:36
 445ddd6 Kit atualizado automaticamente em 2026-12-07 23:35
 142b926 Kit atualizado automaticamente em 2026-12-07 23:29
-71476fc Kit atualizado automaticamente em 2026-12-07 23:28
-26b0022 Kit atualizado automaticamente em 2026-12-07 20:36
-667c4e7 Kit atualizado automaticamente em 2026-12-07 20:34
-76643ff Kit atualizado automaticamente em 2026-12-07 20:29
-4993773 Kit atualizado automaticamente em 2026-12-07 20:26
-6114ed3 Kit atualizado automaticamente em 2026-12-07 20:16
-0566c99 Kit atualizado automaticamente em 2026-12-07 20:13
-7548edf Kit atualizado automaticamente em 2026-12-07 20:06
-52070ee Kit atualizado automaticamente em 2026-12-07 20:01
-d1d02aa Kit atualizado automaticamente em 2026-12-07 19:51
-c8dabba Kit atualizado automaticamente em 2026-12-07 19:49
 
 ============================================================
 ANEXO F - ESTADO ATUAL E PROXIMAS TAREFAS

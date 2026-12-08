@@ -1,7 +1,7 @@
 # HANDOFF - CONTINUAR COM QUALQUER IA
 
-Gerado automaticamente em 2026-12-08 01:33
-Branch: main | Ultimo commit: ec6bf8b 2026-12-08 redeploy
+Gerado automaticamente em 2026-12-08 03:20
+Branch: main | Ultimo commit: 869f8cb 2026-12-08 Geracao de aulas e exercicios lendo com login do usuario
 
 ## 1. O que enviar para a nova IA
 
