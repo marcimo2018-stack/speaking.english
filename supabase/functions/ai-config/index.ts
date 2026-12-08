@@ -1,5 +1,5 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { encryptKey, loadConfig, callAI } from '../_shared/ai.ts';
+import { encryptKey, callAI } from '../_shared/ai.ts';
 
 const cors = {
   'Access-Control-Allow-Origin': '*',
@@ -44,24 +44,32 @@ Deno.serve(async (req) => {
 
     if (action === 'set' || action === 'test') {
       const provider = String(body?.provider ?? 'gemini');
-      const model = String(body?.model ?? 'gemini-2.5-flash');
-      const baseUrl = body?.baseUrl ? String(body.baseUrl) : null;
-      const apiKey = String(body?.apiKey ?? '');
+      const model = String(body?.model ?? '').trim();
+      const baseUrl = body?.baseUrl ? String(body.baseUrl).trim() : null;
+      const apiKey = String(body?.apiKey ?? '').trim();
 
       if (!apiKey) return json({ error: 'Informe a chave.' }, 400);
+      if (!model) return json({ error: 'Informe o nome do modelo.' }, 400);
+      if ((provider === 'custom' || provider === 'groq' || provider === 'deepseek') && !baseUrl && provider === 'custom') {
+        return json({ error: 'Provedor custom exige Base URL.' }, 400);
+      }
 
       try {
         const reply = await callAI({ provider, model, baseUrl, apiKey }, {
-          system: 'Responda apenas OK.',
-          messages: [{ role: 'user', content: 'teste' }],
-          maxTokens: 20
+          system: 'Responda apenas a palavra OK.',
+          messages: [{ role: 'user', content: 'Responda OK.' }],
+          maxTokens: 512,
+          temperature: 0
         });
-        if (!reply) throw new Error('Resposta vazia.');
-      } catch (error) {
-        return json({ error: 'Chave ou modelo invalido: ' + String(error?.message ?? '').slice(0, 200) }, 400);
-      }
 
-      if (action === 'test') return json({ ok: true, valid: true });
+        if (!String(reply).trim()) {
+          return json({ error: 'O modelo respondeu vazio. Verifique o nome do modelo. Se for um modelo de raciocinio, tente a versao instruct ou plus.' }, 400);
+        }
+
+        if (action === 'test') return json({ ok: true, valid: true, resposta: String(reply).slice(0, 120) });
+      } catch (error) {
+        return json({ error: String(error?.message ?? 'Falha').slice(0, 400) }, 400);
+      }
 
       const enc = await encryptKey(apiKey);
       const hint = apiKey.slice(-4);
@@ -73,15 +81,6 @@ Deno.serve(async (req) => {
 
       if (error) return json({ error: error.message }, 500);
       return json({ ok: true, config: { provider, model, base_url: baseUrl, key_hint: hint } });
-    }
-
-    if (action === 'status') {
-      try {
-        const cfg = await loadConfig(admin);
-        return json({ ok: true, provider: cfg.provider, model: cfg.model, source: 'ok' });
-      } catch (error) {
-        return json({ ok: false, error: String(error?.message ?? '') });
-      }
     }
 
     return json({ error: 'Acao desconhecida.' }, 400);

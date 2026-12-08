@@ -46,6 +46,16 @@ function exerciseToFields(exercise) {
   return { phrase: data.phrase ?? '', translation: data.translation ?? '', hint: data.hint ?? '' };
 }
 
+function lerErroFn(error) {
+  return (async () => {
+    try {
+      const corpo = await error?.context?.json();
+      if (corpo?.error) return corpo.error;
+    } catch { /* ignora */ }
+    return error?.message ?? 'Falha na chamada.';
+  })();
+}
+
 export default function AdminScreen({ profile, onBack }) {
   const [isAdmin, setIsAdmin] = useState(null);
   const [modules, setModules] = useState([]);
@@ -112,7 +122,7 @@ export default function AdminScreen({ profile, onBack }) {
       const { data, error: fnError } = await supabase.functions.invoke('ai-config', {
         body: { action, provider: aiForm.provider, model: aiForm.model, baseUrl: aiForm.baseUrl || null, apiKey: aiForm.apiKey }
       });
-      if (fnError) throw new Error(fnError.message);
+      if (fnError) throw new Error(await lerErroFn(fnError));
       if (data?.error) throw new Error(data.error);
       if (action === 'set') { setAiCfg(data.config); setAiForm((f) => ({ ...f, apiKey: '' })); setMessage('Chave salva e criptografada.'); }
       if (action === 'test') setMessage('Chave valida. O provedor respondeu.');
