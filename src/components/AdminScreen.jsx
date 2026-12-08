@@ -71,6 +71,7 @@ export default function AdminScreen({ profile, onBack }) {
   const [aiCfg, setAiCfg] = useState(null);
   const [aiForm, setAiForm] = useState({ provider: 'gemini', model: 'gemini-2.5-flash', baseUrl: '', apiKey: '' });
   const [aiBusy, setAiBusy] = useState(false);
+  const [modelos, setModelos] = useState([]);
 
   const [genTopic, setGenTopic] = useState('');
   const [genQty, setGenQty] = useState(8);
@@ -115,6 +116,23 @@ export default function AdminScreen({ profile, onBack }) {
   const lessons = currentModule?.lessons ?? [];
   const currentLesson = useMemo(() => lessons.find((l) => l.id === lessonId) ?? null, [lessons, lessonId]);
   const exercises = currentLesson?.exercises ?? [];
+
+  async function buscarModelos() {
+    setAiBusy(true); setError(''); setMessage('');
+    try {
+      const { data, error: fnError } = await supabase.functions.invoke('ai-config', {
+        body: { action: 'models', provider: aiForm.provider, baseUrl: aiForm.baseUrl || null, apiKey: aiForm.apiKey }
+      });
+      if (fnError) throw new Error(await lerErroFn(fnError));
+      if (data?.error) throw new Error(data.error);
+      setModelos(data.models ?? []);
+      setMessage((data.models?.length ?? 0) + ' modelos disponiveis. Clique no campo Modelo para escolher.');
+    } catch (e) {
+      setError(e?.message ?? 'Falha ao listar modelos.');
+    } finally {
+      setAiBusy(false);
+    }
+  }
 
   async function callAiConfig(action) {
     setAiBusy(true); setError(''); setMessage('');
@@ -307,7 +325,10 @@ export default function AdminScreen({ profile, onBack }) {
               {PROVIDERS.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
             </select>
           </Field>
-          <Field label="Modelo"><input className={inputClass} value={aiForm.model} onChange={(e) => setAiForm((f) => ({ ...f, model: e.target.value }))} /></Field>
+          <Field label="Modelo">
+            <input className={inputClass} list="lista-modelos" value={aiForm.model} onChange={(e) => setAiForm((f) => ({ ...f, model: e.target.value }))} />
+            <datalist id="lista-modelos">{modelos.map((m) => <option key={m} value={m} />)}</datalist>
+          </Field>
         </div>
 
         {aiForm.provider === 'custom' && (
@@ -317,6 +338,7 @@ export default function AdminScreen({ profile, onBack }) {
         <div className="mt-3"><Field label="API key"><input type="password" className={inputClass} value={aiForm.apiKey} onChange={(e) => setAiForm((f) => ({ ...f, apiKey: e.target.value }))} placeholder="cole sua chave" /></Field></div>
 
         <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+          <Button size="sm" variant="ghost" disabled={aiBusy || !aiForm.apiKey} onClick={buscarModelos}>Buscar modelos</Button>
           <Button size="sm" variant="outline" disabled={aiBusy || !aiForm.apiKey} onClick={() => callAiConfig('test')}>{aiBusy ? <Loader2 size={16} className="animate-spin" /> : <CheckCircle2 size={16} />}Testar</Button>
           <Button size="sm" disabled={aiBusy || !aiForm.apiKey} onClick={() => callAiConfig('set')}><Save size={16} />Salvar chave</Button>
           {aiCfg?.key_hint && <Button size="sm" variant="danger" disabled={aiBusy} onClick={() => callAiConfig('clear')}><Trash2 size={16} />Remover</Button>}

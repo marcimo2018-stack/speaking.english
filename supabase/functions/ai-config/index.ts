@@ -42,6 +42,41 @@ Deno.serve(async (req) => {
       return json({ ok: true });
     }
 
+    if (action === 'models') {
+      const provider = String(body?.provider ?? 'gemini');
+      const baseUrl = body?.baseUrl ? String(body.baseUrl).trim().replace(/\/$/, '') : null;
+      const apiKey = String(body?.apiKey ?? '').trim();
+      if (!apiKey) return json({ error: 'Informe a chave para listar modelos.' }, 400);
+
+      try {
+        let lista: string[] = [];
+
+        if (provider === 'gemini') {
+          const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models?key=' + apiKey);
+          if (!res.ok) return json({ error: 'HTTP ' + res.status + ': ' + (await res.text()).slice(0, 200) }, 400);
+          const data = await res.json();
+          lista = (data?.models ?? []).map((m: any) => String(m.name ?? '').replace('models/', ''));
+        } else if (provider === 'anthropic') {
+          const res = await fetch((baseUrl || 'https://api.anthropic.com/v1') + '/models', {
+            headers: { 'x-api-key': apiKey, 'anthropic-version': '2023-06-01' }
+          });
+          if (!res.ok) return json({ error: 'HTTP ' + res.status + ': ' + (await res.text()).slice(0, 200) }, 400);
+          const data = await res.json();
+          lista = (data?.data ?? []).map((m: any) => String(m.id ?? ''));
+        } else {
+          const base = baseUrl || (provider === 'openai' ? 'https://api.openai.com/v1' : provider === 'groq' ? 'https://api.groq.com/openai/v1' : 'https://api.deepseek.com/v1');
+          const res = await fetch(base + '/models', { headers: { Authorization: 'Bearer ' + apiKey } });
+          if (!res.ok) return json({ error: 'HTTP ' + res.status + ': ' + (await res.text()).slice(0, 200) }, 400);
+          const data = await res.json();
+          lista = (data?.data ?? data?.models ?? []).map((m: any) => String(m.id ?? m.name ?? ''));
+        }
+
+        lista = lista.filter(Boolean).sort();
+        return json({ ok: true, models: lista });
+      } catch (error) {
+        return json({ error: String(error?.message ?? 'Falha ao listar').slice(0, 300) }, 400);
+      }
+    }
     if (action === 'set' || action === 'test') {
       const provider = String(body?.provider ?? 'gemini');
       const model = String(body?.model ?? '').trim();
