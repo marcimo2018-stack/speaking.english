@@ -1,9 +1,9 @@
 # DOCUMENTACAO TECNICA - ENGLISH AI
 
 Gerada automaticamente por scripts/atualizar-kit.ps1
-Data: 2026-12-07 23:38
+Data: 2026-12-07 23:40
 Branch: main
-Ultimo commit: de34e13 2026-12-07 Kit atualizado automaticamente em 2026-12-07 23:36
+Ultimo commit: 747d1cd 2026-12-07 Kit atualizado automaticamente em 2026-12-07 23:38
 
 # BASE DE CONHECIMENTO - ENGLISH AI
 
@@ -242,6 +242,7 @@ TEMPLATE-novo-conteudo.sql
 ANEXO E - HISTORICO GIT (ultimos 25 commits)
 ============================================================
 
+747d1cd Kit atualizado automaticamente em 2026-12-07 23:38
 de34e13 Kit atualizado automaticamente em 2026-12-07 23:36
 445ddd6 Kit atualizado automaticamente em 2026-12-07 23:35
 142b926 Kit atualizado automaticamente em 2026-12-07 23:29
@@ -266,7 +267,6 @@ fcacb4c Kit atualizado automaticamente em 2026-12-07 18:02
 dccce89 Kit atualizado automaticamente em 2026-12-07 18:01
 e4ba8ce Kit atualizado automaticamente em 2026-12-07 18:01
 1470376 Bloco 11: conteudo A1 completo com input, estrutura e output
-ac23353 Kit de continuidade: documentacoes, handoff e gerador de zip
 
 ============================================================
 ANEXO F - ESTADO ATUAL E PROXIMAS TAREFAS
