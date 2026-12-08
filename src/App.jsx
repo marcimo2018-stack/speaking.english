@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   GraduationCap,
   LogOut,
@@ -8,7 +8,9 @@ import {
   BarChart3,
   MessageSquare,
   Repeat,
-  Settings
+  Settings,
+  Sun,
+  Moon
 } from 'lucide-react';
 import {
   isSupabaseConfigured,
@@ -33,6 +35,7 @@ import ReviewScreen from './components/ReviewScreen.jsx';
 import SettingsScreen from './components/SettingsScreen.jsx';
 import { Button, Alert } from './components/ui.jsx';
 import { computeStats, getReviewData } from './lib/utils.js';
+import { initTheme, saveTheme } from './lib/theme.js';
 
 function mapSupabaseUser(user) {
   return {
@@ -90,6 +93,13 @@ export default function App() {
   const [selectedLessonId, setSelectedLessonId] = useState(null);
   const [exerciseIndex, setExerciseIndex] = useState(null);
   const [screen, setScreen] = useState('home');
+  const [theme, setTheme] = useState(() => initTheme());
+
+  function toggleTheme() {
+    const next = theme === 'dark' ? 'light' : 'dark';
+    setTheme(next);
+    saveTheme(next);
+  }
 
   useEffect(() => {
     let unsubscribe;
@@ -310,6 +320,10 @@ export default function App() {
             <Button variant="ghost" size="sm" onClick={() => openScreen('stats')}>
               <BarChart3 size={16} />
               <span className="hidden sm:inline">Estatísticas</span>
+            </Button>
+
+            <Button variant="ghost" size="sm" onClick={toggleTheme}>
+              {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
             </Button>
 
             <Button variant="ghost" size="sm" onClick={() => openScreen('settings')}>

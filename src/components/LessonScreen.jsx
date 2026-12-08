@@ -85,7 +85,7 @@ export default function LessonScreen({ lesson, progressMap, onBack, onStartExerc
             <BookOpen size={18} className="text-blue-600" />
             <Badge>Input · 30%</Badge>
           </div>
-          <p className="mt-3 whitespace-pre-line text-sm leading-6 text-slate-700">
+          <p className="aula mt-3">
             {lesson.input_content}
           </p>
         </Card>
@@ -97,7 +97,7 @@ export default function LessonScreen({ lesson, progressMap, onBack, onStartExerc
             <Layers size={18} className="text-violet-600" />
             <Badge className="bg-violet-50 text-violet-700">Estrutura · 20%</Badge>
           </div>
-          <p className="mt-3 whitespace-pre-line text-sm leading-6 text-slate-700">
+          <p className="aula mt-3">
             {lesson.structure_content}
           </p>
         </Card>
