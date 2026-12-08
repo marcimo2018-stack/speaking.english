@@ -1,9 +1,9 @@
 # DOCUMENTACAO TECNICA - ENGLISH AI
 
 Gerada automaticamente por scripts/atualizar-kit.ps1
-Data: 2026-12-07 23:28
+Data: 2026-12-07 23:29
 Branch: main
-Ultimo commit: 26b0022 2026-12-07 Kit atualizado automaticamente em 2026-12-07 20:36
+Ultimo commit: 71476fc 2026-12-07 Kit atualizado automaticamente em 2026-12-07 23:28
 
 # BASE DE CONHECIMENTO - ENGLISH AI
 
@@ -196,6 +196,7 @@ supabase\007-normalizacao.sql
 supabase\008-conteudo-b1.sql
 supabase\009-conteudo-b2.sql
 supabase\010-conteudo-c1.sql
+supabase\011-conteudo-c2.sql
 supabase\functions
 supabase\functions\evaluate-pronunciation
 supabase\functions\evaluate-pronunciation\index.ts
@@ -233,12 +234,14 @@ ANEXO D - ARQUIVOS SQL DE CONTEUDO
 008-conteudo-b1.sql
 009-conteudo-b2.sql
 010-conteudo-c1.sql
+011-conteudo-c2.sql
 TEMPLATE-novo-conteudo.sql
 
 ============================================================
 ANEXO E - HISTORICO GIT (ultimos 25 commits)
 ============================================================
 
+71476fc Kit atualizado automaticamente em 2026-12-07 23:28
 26b0022 Kit atualizado automaticamente em 2026-12-07 20:36
 667c4e7 Kit atualizado automaticamente em 2026-12-07 20:34
 76643ff Kit atualizado automaticamente em 2026-12-07 20:29
@@ -263,7 +266,6 @@ ac23353 Kit de continuidade: documentacoes, handoff e gerador de zip
 a128aab Docs: handoff para continuar desenvolvimento com qualquer IA
 27235f3 Docs: documentacao tecnica completa e README
 6f2a7a2 redeploy
-9fb28a5 redeploy com variaveis de ambiente
 
 ============================================================
 ANEXO F - ESTADO ATUAL E PROXIMAS TAREFAS
@@ -273,7 +275,8 @@ ANEXO F - ESTADO ATUAL E PROXIMAS TAREFAS
 
 ## Sistema funcionando
 - PWA, login, visitante, nivelamento CEFR, travas 80%
-- A1, A2, B1, B2, C1 com 10 licoes cada + conversacao A1/A2
+- Escada CEFR completa: A1, A2, B1, B2, C1, C2 com 10 licoes cada
+- Conversacao A1/A2 (4 licoes)
 - Pronuncia: WAV 16kHz + JSON estruturado + retry/fallback
 - Tutor IA, revisao espacada, estatisticas, conquistas
 
@@ -283,10 +286,17 @@ ANEXO F - ESTADO ATUAL E PROXIMAS TAREFAS
 - URL: https://speaking-english-psi.vercel.app
 
 ## Tarefa atual
-- Bloco 20: Conteudo C2 (fecha a escada CEFR)
+- Melhorias de produto: dominio proprio, modo exploracao, painel admin
+
+## Fila
+- Dominio proprio
+- Modo exploracao (liberar licoes para teste)
+- Painel admin de conteudo
+- Testes automatizados
+- Revisao espacada avancada (SM-2)
 
 ## Avisos para a proxima IA
-- SQL C1 em supabase/010-conteudo-c1.sql
+- SQL C2 em supabase/011-conteudo-c2.sql
+- Curriculo A1-C2 completo: 64 licoes, ~192 exercicios
 - B2+ tem explanation_pt nulo e instrucoes em ingles
-- Falta apenas C2 para completar A1-C2
 
