@@ -1,9 +1,9 @@
 # DOCUMENTACAO TECNICA - ENGLISH AI
 
 Gerada automaticamente por scripts/atualizar-kit.ps1
-Data: 2026-12-07 23:29
+Data: 2026-12-07 23:35
 Branch: main
-Ultimo commit: 71476fc 2026-12-07 Kit atualizado automaticamente em 2026-12-07 23:28
+Ultimo commit: 142b926 2026-12-07 Kit atualizado automaticamente em 2026-12-07 23:29
 
 # BASE DE CONHECIMENTO - ENGLISH AI
 
@@ -173,6 +173,7 @@ src\components\HomeScreen.jsx
 src\components\LessonScreen.jsx
 src\components\PlacementScreen.jsx
 src\components\ReviewScreen.jsx
+src\components\SettingsScreen.jsx
 src\components\StatsScreen.jsx
 src\components\TutorScreen.jsx
 src\components\ui.jsx
@@ -241,6 +242,7 @@ TEMPLATE-novo-conteudo.sql
 ANEXO E - HISTORICO GIT (ultimos 25 commits)
 ============================================================
 
+142b926 Kit atualizado automaticamente em 2026-12-07 23:29
 71476fc Kit atualizado automaticamente em 2026-12-07 23:28
 26b0022 Kit atualizado automaticamente em 2026-12-07 20:36
 667c4e7 Kit atualizado automaticamente em 2026-12-07 20:34
@@ -265,7 +267,6 @@ e4ba8ce Kit atualizado automaticamente em 2026-12-07 18:01
 ac23353 Kit de continuidade: documentacoes, handoff e gerador de zip
 a128aab Docs: handoff para continuar desenvolvimento com qualquer IA
 27235f3 Docs: documentacao tecnica completa e README
-6f2a7a2 redeploy
 
 ============================================================
 ANEXO F - ESTADO ATUAL E PROXIMAS TAREFAS
@@ -274,11 +275,11 @@ ANEXO F - ESTADO ATUAL E PROXIMAS TAREFAS
 # ESTADO DO PROJETO
 
 ## Sistema funcionando
-- PWA, login, visitante, nivelamento CEFR, travas 80%
-- Escada CEFR completa: A1, A2, B1, B2, C1, C2 com 10 licoes cada
-- Conversacao A1/A2 (4 licoes)
+- Escada CEFR completa: A1, A2, B1, B2, C1, C2 (10 licoes cada)
+- Conversacao A1/A2 (4 licoes) - total 64 licoes, ~192 exercicios
 - Pronuncia: WAV 16kHz + JSON estruturado + retry/fallback
 - Tutor IA, revisao espacada, estatisticas, conquistas
+- Modo exploracao e tela de Preferencias
 
 ## Projeto oficial
 - Supabase: lkaftlnzvehgtgfytawd
@@ -286,17 +287,17 @@ ANEXO F - ESTADO ATUAL E PROXIMAS TAREFAS
 - URL: https://speaking-english-psi.vercel.app
 
 ## Tarefa atual
-- Melhorias de produto: dominio proprio, modo exploracao, painel admin
+- Dominio proprio ou Painel admin de conteudo
 
 ## Fila
-- Dominio proprio
-- Modo exploracao (liberar licoes para teste)
-- Painel admin de conteudo
+- Painel admin de conteudo (CRUD sem SQL)
 - Testes automatizados
 - Revisao espacada avancada (SM-2)
+- Relatorios de progresso por periodo
 
 ## Avisos para a proxima IA
-- SQL C2 em supabase/011-conteudo-c2.sql
-- Curriculo A1-C2 completo: 64 licoes, ~192 exercicios
-- B2+ tem explanation_pt nulo e instrucoes em ingles
+- Modo exploracao: localStorage english_ai_explore_<profileId>
+- getLessonLockMap e getContinueLesson aceitam exploreMode
+- Preferencias: src/components/SettingsScreen.jsx
+- Nivel CEFR manual muda idioma do tutor e rubrica de pronuncia
 

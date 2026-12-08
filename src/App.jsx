@@ -7,7 +7,8 @@ import {
   Zap,
   BarChart3,
   MessageSquare,
-  Repeat
+  Repeat,
+  Settings
 } from 'lucide-react';
 import {
   isSupabaseConfigured,
@@ -29,6 +30,7 @@ import ExercisePlayer from './components/ExercisePlayer.jsx';
 import StatsScreen from './components/StatsScreen.jsx';
 import TutorScreen from './components/TutorScreen.jsx';
 import ReviewScreen from './components/ReviewScreen.jsx';
+import SettingsScreen from './components/SettingsScreen.jsx';
 import { Button, Alert } from './components/ui.jsx';
 import { computeStats, getReviewData } from './lib/utils.js';
 
@@ -69,6 +71,10 @@ function storeCurrentLevel(level) {
   }
 }
 
+function exploreKey(profileId) {
+  return 'english_ai_explore_' + profileId;
+}
+
 export default function App() {
   const [profile, setProfile] = useState(null);
   const [authLoading, setAuthLoading] = useState(true);
@@ -79,12 +85,11 @@ export default function App() {
 
   const [progressMap, setProgressMap] = useState({});
   const [learningState, setLearningState] = useState(null);
+  const [exploreMode, setExploreMode] = useState(false);
 
   const [selectedLessonId, setSelectedLessonId] = useState(null);
   const [exerciseIndex, setExerciseIndex] = useState(null);
-  const [showStats, setShowStats] = useState(false);
-  const [showTutor, setShowTutor] = useState(false);
-  const [showReview, setShowReview] = useState(false);
+  const [screen, setScreen] = useState('home');
 
   useEffect(() => {
     let unsubscribe;
@@ -141,6 +146,12 @@ export default function App() {
         setProgressMap(progress);
         setLearningState(state);
         storeCurrentLevel(state?.cefr_level);
+
+        try {
+          setExploreMode(window.localStorage.getItem(exploreKey(profile.id)) === '1');
+        } catch {
+          setExploreMode(false);
+        }
       } catch (error) {
         setModulesError(error?.message ?? 'Erro ao carregar conteúdo.');
       } finally {
@@ -176,6 +187,29 @@ export default function App() {
     storeCurrentLevel(saved?.cefr_level);
   }
 
+  async function handleChangeLevel(level) {
+    const saved = await saveLearningState(profile, { ...learningState, cefr_level: level });
+    setLearningState(saved);
+    storeCurrentLevel(level);
+  }
+
+  async function handleRedoPlacement() {
+    const saved = await saveLearningState(profile, { ...learningState, placement_completed: false });
+    setLearningState(saved);
+    goHome();
+  }
+
+  function toggleExplore() {
+    const next = !exploreMode;
+    setExploreMode(next);
+
+    try {
+      if (profile) window.localStorage.setItem(exploreKey(profile.id), next ? '1' : '0');
+    } catch {
+      // ignora
+    }
+  }
+
   async function handleSignOut() {
     try {
       if (!profile?.is_guest && isSupabaseConfigured) await signOutUser();
@@ -187,35 +221,29 @@ export default function App() {
     setProfile(null);
     setSelectedLessonId(null);
     setExerciseIndex(null);
-    setShowStats(false);
-    setShowTutor(false);
-    setShowReview(false);
+    setScreen('home');
+    setExploreMode(false);
     setModules([]);
     setProgressMap({});
     setLearningState(null);
   }
 
   function handleSelectLesson(lessonId, index) {
-    setShowStats(false);
-    setShowTutor(false);
-    setShowReview(false);
+    setScreen('home');
     setSelectedLessonId(lessonId);
     setExerciseIndex(index ?? null);
   }
 
   function goHome() {
-    setShowStats(false);
-    setShowTutor(false);
-    setShowReview(false);
+    setScreen('home');
     setSelectedLessonId(null);
     setExerciseIndex(null);
   }
 
-  function openOnly(setter) {
-    setShowStats(false);
-    setShowTutor(false);
-    setShowReview(false);
-    setter(true);
+  function openScreen(name) {
+    setScreen(name);
+    setSelectedLessonId(null);
+    setExerciseIndex(null);
   }
 
   if (authLoading) {
@@ -264,7 +292,7 @@ export default function App() {
               {stats.xp} XP
             </span>
 
-            <Button variant="ghost" size="sm" onClick={() => openOnly(setShowReview)}>
+            <Button variant="ghost" size="sm" onClick={() => openScreen('review')}>
               <Repeat size={16} />
               <span className="hidden sm:inline">Revisar</span>
               {reviewData.due.length > 0 && (
@@ -274,14 +302,18 @@ export default function App() {
               )}
             </Button>
 
-            <Button variant="ghost" size="sm" onClick={() => openOnly(setShowTutor)}>
+            <Button variant="ghost" size="sm" onClick={() => openScreen('tutor')}>
               <MessageSquare size={16} />
               <span className="hidden sm:inline">Tutor</span>
             </Button>
 
-            <Button variant="ghost" size="sm" onClick={() => openOnly(setShowStats)}>
+            <Button variant="ghost" size="sm" onClick={() => openScreen('stats')}>
               <BarChart3 size={16} />
               <span className="hidden sm:inline">Estatísticas</span>
+            </Button>
+
+            <Button variant="ghost" size="sm" onClick={() => openScreen('settings')}>
+              <Settings size={16} />
             </Button>
 
             <Button variant="ghost" size="sm" onClick={handleSignOut}>
@@ -303,14 +335,24 @@ export default function App() {
           <Alert variant="error" className="mt-8">{modulesError}</Alert>
         ) : !learningState?.placement_completed ? (
           <PlacementScreen onComplete={handlePlacementComplete} />
-        ) : showReview ? (
+        ) : screen === 'settings' ? (
+          <SettingsScreen
+            profile={profile}
+            learningState={learningState}
+            exploreMode={exploreMode}
+            onToggleExplore={toggleExplore}
+            onChangeLevel={handleChangeLevel}
+            onRedoPlacement={handleRedoPlacement}
+            onBack={goHome}
+          />
+        ) : screen === 'review' ? (
           <ReviewScreen
             modules={modules}
             progressMap={progressMap}
             onBack={goHome}
             saveProgress={handleSaveProgress}
           />
-        ) : showTutor ? (
+        ) : screen === 'tutor' ? (
           <TutorScreen
             profile={profile}
             learningState={learningState}
@@ -319,7 +361,7 @@ export default function App() {
             currentLesson={selectedLesson}
             onBack={goHome}
           />
-        ) : showStats ? (
+        ) : screen === 'stats' ? (
           <StatsScreen
             modules={modules}
             progressMap={progressMap}
@@ -350,6 +392,7 @@ export default function App() {
             progressMap={progressMap}
             profile={profile}
             learningState={learningState}
+            exploreMode={exploreMode}
             onSelectLesson={handleSelectLesson}
           />
         )}

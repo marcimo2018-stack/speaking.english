@@ -89,13 +89,13 @@ export function isLessonMastered(lesson, progressMap = {}) {
   return sum / exercises.length >= 80;
 }
 
-export function getLessonLockMap(modules = [], progressMap = {}) {
+export function getLessonLockMap(modules = [], progressMap = {}, exploreMode = false) {
   const lockMap = {};
   let previousUnlockedAndMastered = true;
 
   for (const module of modules) {
     for (const lesson of module.lessons ?? []) {
-      const locked = !previousUnlockedAndMastered;
+      const locked = exploreMode ? false : !previousUnlockedAndMastered;
       const mastered = isLessonMastered(lesson, progressMap);
 
       lockMap[lesson.id] = { locked, mastered };
@@ -106,8 +106,8 @@ export function getLessonLockMap(modules = [], progressMap = {}) {
   return lockMap;
 }
 
-export function getContinueLesson(modules = [], progressMap = {}) {
-  const lockMap = getLessonLockMap(modules, progressMap);
+export function getContinueLesson(modules = [], progressMap = {}, exploreMode = false) {
+  const lockMap = getLessonLockMap(modules, progressMap, exploreMode);
 
   for (const module of modules) {
     for (const lesson of module.lessons ?? []) {
@@ -284,7 +284,7 @@ export function computeAchievements(context = {}) {
   const attempts = rows.reduce((sum, row) => sum + (Number(row.attempts) || 0), 0);
   const perfect = rows.filter((row) => (Number(row.score) || 0) === 100).length;
 
-  const lockMap = getLessonLockMap(modules, progressMap);
+  const lockMap = getLessonLockMap(modules, progressMap, exploreMode);
   const lessonsMastered = Object.values(lockMap).filter((item) => item.mastered).length;
   const pronunciationGood = typeStats.some(
     (item) => item.type === 'pronunciation' && item.average >= 80 && item.attempted > 0

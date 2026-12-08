@@ -1,7 +1,7 @@
 # HANDOFF - CONTINUAR COM QUALQUER IA
 
-Gerado automaticamente em 2026-12-07 23:29
-Branch: main | Ultimo commit: 71476fc 2026-12-07 Kit atualizado automaticamente em 2026-12-07 23:28
+Gerado automaticamente em 2026-12-07 23:35
+Branch: main | Ultimo commit: 142b926 2026-12-07 Kit atualizado automaticamente em 2026-12-07 23:29
 
 ## 1. O que enviar para a nova IA
 
@@ -39,11 +39,11 @@ Ao fechar cada bloco: rodar scripts/atualizar-kit.ps1.
 # ESTADO DO PROJETO
 
 ## Sistema funcionando
-- PWA, login, visitante, nivelamento CEFR, travas 80%
-- Escada CEFR completa: A1, A2, B1, B2, C1, C2 com 10 licoes cada
-- Conversacao A1/A2 (4 licoes)
+- Escada CEFR completa: A1, A2, B1, B2, C1, C2 (10 licoes cada)
+- Conversacao A1/A2 (4 licoes) - total 64 licoes, ~192 exercicios
 - Pronuncia: WAV 16kHz + JSON estruturado + retry/fallback
 - Tutor IA, revisao espacada, estatisticas, conquistas
+- Modo exploracao e tela de Preferencias
 
 ## Projeto oficial
 - Supabase: lkaftlnzvehgtgfytawd
@@ -51,19 +51,19 @@ Ao fechar cada bloco: rodar scripts/atualizar-kit.ps1.
 - URL: https://speaking-english-psi.vercel.app
 
 ## Tarefa atual
-- Melhorias de produto: dominio proprio, modo exploracao, painel admin
+- Dominio proprio ou Painel admin de conteudo
 
 ## Fila
-- Dominio proprio
-- Modo exploracao (liberar licoes para teste)
-- Painel admin de conteudo
+- Painel admin de conteudo (CRUD sem SQL)
 - Testes automatizados
 - Revisao espacada avancada (SM-2)
+- Relatorios de progresso por periodo
 
 ## Avisos para a proxima IA
-- SQL C2 em supabase/011-conteudo-c2.sql
-- Curriculo A1-C2 completo: 64 licoes, ~192 exercicios
-- B2+ tem explanation_pt nulo e instrucoes em ingles
+- Modo exploracao: localStorage english_ai_explore_<profileId>
+- getLessonLockMap e getContinueLesson aceitam exploreMode
+- Preferencias: src/components/SettingsScreen.jsx
+- Nivel CEFR manual muda idioma do tutor e rubrica de pronuncia
 
 
 ## 4. Ritual de fechamento de sessao
