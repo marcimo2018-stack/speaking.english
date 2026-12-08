@@ -1,7 +1,7 @@
 # HANDOFF - CONTINUAR COM QUALQUER IA
 
-Gerado automaticamente em 2026-12-07 23:36
-Branch: main | Ultimo commit: 445ddd6 2026-12-07 Kit atualizado automaticamente em 2026-12-07 23:35
+Gerado automaticamente em 2026-12-07 23:38
+Branch: main | Ultimo commit: de34e13 2026-12-07 Kit atualizado automaticamente em 2026-12-07 23:36
 
 ## 1. O que enviar para a nova IA
 
@@ -51,19 +51,18 @@ Ao fechar cada bloco: rodar scripts/atualizar-kit.ps1.
 - URL: https://speaking-english-psi.vercel.app
 
 ## Tarefa atual
-- Dominio proprio ou Painel admin de conteudo
+- Painel admin de conteudo (CRUD sem SQL)
 
 ## Fila
-- Painel admin de conteudo (CRUD sem SQL)
+- Dominio proprio
 - Testes automatizados
 - Revisao espacada avancada (SM-2)
-- Relatorios de progresso por periodo
 
 ## Avisos para a proxima IA
 - Modo exploracao: localStorage english_ai_explore_<profileId>
 - getLessonLockMap e getContinueLesson aceitam exploreMode
 - Preferencias: src/components/SettingsScreen.jsx
-- Nivel CEFR manual muda idioma do tutor e rubrica de pronuncia
+- Sempre gravar arquivos de codigo com UTF8Encoding($false), nunca Set-Content -Encoding UTF8
 
 
 ## 4. Ritual de fechamento de sessao

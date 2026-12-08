@@ -13,16 +13,15 @@
 - URL: https://speaking-english-psi.vercel.app
 
 ## Tarefa atual
-- Dominio proprio ou Painel admin de conteudo
+- Painel admin de conteudo (CRUD sem SQL)
 
 ## Fila
-- Painel admin de conteudo (CRUD sem SQL)
+- Dominio proprio
 - Testes automatizados
 - Revisao espacada avancada (SM-2)
-- Relatorios de progresso por periodo
 
 ## Avisos para a proxima IA
 - Modo exploracao: localStorage english_ai_explore_<profileId>
 - getLessonLockMap e getContinueLesson aceitam exploreMode
 - Preferencias: src/components/SettingsScreen.jsx
-- Nivel CEFR manual muda idioma do tutor e rubrica de pronuncia
+- Sempre gravar arquivos de codigo com UTF8Encoding($false), nunca Set-Content -Encoding UTF8

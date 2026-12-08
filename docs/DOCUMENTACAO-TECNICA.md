@@ -1,9 +1,9 @@
 # DOCUMENTACAO TECNICA - ENGLISH AI
 
 Gerada automaticamente por scripts/atualizar-kit.ps1
-Data: 2026-12-07 23:36
+Data: 2026-12-07 23:38
 Branch: main
-Ultimo commit: 445ddd6 2026-12-07 Kit atualizado automaticamente em 2026-12-07 23:35
+Ultimo commit: de34e13 2026-12-07 Kit atualizado automaticamente em 2026-12-07 23:36
 
 # BASE DE CONHECIMENTO - ENGLISH AI
 
@@ -242,6 +242,7 @@ TEMPLATE-novo-conteudo.sql
 ANEXO E - HISTORICO GIT (ultimos 25 commits)
 ============================================================
 
+de34e13 Kit atualizado automaticamente em 2026-12-07 23:36
 445ddd6 Kit atualizado automaticamente em 2026-12-07 23:35
 142b926 Kit atualizado automaticamente em 2026-12-07 23:29
 71476fc Kit atualizado automaticamente em 2026-12-07 23:28
@@ -266,7 +267,6 @@ dccce89 Kit atualizado automaticamente em 2026-12-07 18:01
 e4ba8ce Kit atualizado automaticamente em 2026-12-07 18:01
 1470376 Bloco 11: conteudo A1 completo com input, estrutura e output
 ac23353 Kit de continuidade: documentacoes, handoff e gerador de zip
-a128aab Docs: handoff para continuar desenvolvimento com qualquer IA
 
 ============================================================
 ANEXO F - ESTADO ATUAL E PROXIMAS TAREFAS
@@ -287,17 +287,16 @@ ANEXO F - ESTADO ATUAL E PROXIMAS TAREFAS
 - URL: https://speaking-english-psi.vercel.app
 
 ## Tarefa atual
-- Dominio proprio ou Painel admin de conteudo
+- Painel admin de conteudo (CRUD sem SQL)
 
 ## Fila
-- Painel admin de conteudo (CRUD sem SQL)
+- Dominio proprio
 - Testes automatizados
 - Revisao espacada avancada (SM-2)
-- Relatorios de progresso por periodo
 
 ## Avisos para a proxima IA
 - Modo exploracao: localStorage english_ai_explore_<profileId>
 - getLessonLockMap e getContinueLesson aceitam exploreMode
 - Preferencias: src/components/SettingsScreen.jsx
-- Nivel CEFR manual muda idioma do tutor e rubrica de pronuncia
+- Sempre gravar arquivos de codigo com UTF8Encoding($false), nunca Set-Content -Encoding UTF8
 
