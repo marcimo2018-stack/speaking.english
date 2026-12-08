@@ -1,4 +1,4 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import {
   ArrowLeft,
   Compass,
@@ -6,9 +6,11 @@ import {
   RotateCcw,
   Info,
   Check,
-  Loader2
+  Loader2,
+  Shield
 } from 'lucide-react';
 import { Button, Card, Badge, Alert } from './ui.jsx';
+import AdminScreen from './AdminScreen.jsx';
 
 const LEVELS = [
   { value: 'a1', label: 'A1 - Iniciante' },
@@ -31,6 +33,7 @@ export default function SettingsScreen({
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
+  const [showAdmin, setShowAdmin] = useState(false);
 
   const currentLevel = String(learningState?.cefr_level ?? 'a1').toLowerCase();
 
@@ -47,6 +50,10 @@ export default function SettingsScreen({
     } finally {
       setSaving(false);
     }
+  }
+
+  if (showAdmin) {
+    return <AdminScreen profile={profile} onBack={() => setShowAdmin(false)} />;
   }
 
   return (
@@ -73,6 +80,22 @@ export default function SettingsScreen({
       {message && <Alert variant="success" className="mt-4">{message}</Alert>}
       {error && <Alert variant="error" className="mt-4">{error}</Alert>}
 
+      {!profile?.is_guest && (
+        <Card className="mt-4 p-5">
+          <div className="flex items-center gap-2">
+            <Shield size={18} className="text-emerald-600" />
+            <h2 className="text-lg font-extrabold text-slate-900">Administração</h2>
+          </div>
+          <p className="mt-2 text-sm text-slate-600">
+            Crie e edite módulos, lições e exercícios direto pelo app. Requer conta autorizada.
+          </p>
+          <Button className="mt-4" onClick={() => setShowAdmin(true)}>
+            <Shield size={18} />
+            Abrir painel de conteúdo
+          </Button>
+        </Card>
+      )}
+
       <Card className="mt-4 p-5">
         <div className="flex items-start justify-between gap-4">
           <div>
@@ -82,7 +105,6 @@ export default function SettingsScreen({
             </div>
             <p className="mt-2 text-sm text-slate-600">
               Libera todas as lições, inclusive B2, C1 e C2, sem exigir 80% nas anteriores.
-              Ideal para testar conteúdo. O progresso continua sendo salvo normalmente.
             </p>
           </div>
 
@@ -119,7 +141,6 @@ export default function SettingsScreen({
 
         <p className="mt-2 text-sm text-slate-600">
           Define o idioma do Tutor IA e o rigor da avaliação de pronúncia.
-          A1/A2 em português, B1 misto, B2+ em inglês.
         </p>
 
         <div className="mt-4 grid gap-2 sm:grid-cols-2">
@@ -149,7 +170,7 @@ export default function SettingsScreen({
         </div>
 
         <p className="mt-2 text-sm text-slate-600">
-          Volta para o teste inicial de 5 perguntas. Seu progresso nos exercícios não é apagado.
+          Volta ao teste inicial de 5 perguntas. Seu progresso não é apagado.
         </p>
 
         <Button
@@ -171,9 +192,7 @@ export default function SettingsScreen({
 
         <div className="mt-3 space-y-1 text-sm text-slate-600">
           <p><strong>App:</strong> English AI (PWA)</p>
-          <p><strong>Produção:</strong> speaking-english-psi.vercel.app</p>
           <p><strong>Currículo:</strong> A1, A2, B1, B2, C1, C2</p>
-          <p><strong>Exercícios:</strong> montagem, ditado e pronúncia com IA</p>
           <p><strong>Domínio de lição:</strong> média das últimas 3 tentativas ≥ 80%</p>
           <p><strong>Revisão:</strong> 90%+ em 7 dias, 80%+ em 3, 60%+ em 1, abaixo hoje</p>
         </div>

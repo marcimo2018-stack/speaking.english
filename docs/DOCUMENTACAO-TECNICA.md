@@ -1,9 +1,9 @@
 # DOCUMENTACAO TECNICA - ENGLISH AI
 
 Gerada automaticamente por scripts/atualizar-kit.ps1
-Data: 2026-12-07 23:44
+Data: 2026-12-07 23:52
 Branch: main
-Ultimo commit: 90db576 2026-12-07 Kit atualizado automaticamente em 2026-12-07 23:42
+Ultimo commit: 2780c9f 2026-12-07 Kit atualizado automaticamente em 2026-12-07 23:44
 
 # BASE DE CONHECIMENTO - ENGLISH AI
 
@@ -163,6 +163,7 @@ src\assets\hero.png
 src\assets\react.svg
 src\assets\vite.svg
 src\components
+src\components\AdminScreen.jsx
 src\components\AuthScreen.jsx
 src\components\ExercisePlayer.jsx
 src\components\exercises
@@ -179,6 +180,7 @@ src\components\TutorScreen.jsx
 src\components\ui.jsx
 src\index.css
 src\lib
+src\lib\admin.js
 src\lib\googleAI.js
 src\lib\supabase.js
 src\lib\tutor.js
@@ -198,6 +200,7 @@ supabase\008-conteudo-b1.sql
 supabase\009-conteudo-b2.sql
 supabase\010-conteudo-c1.sql
 supabase\011-conteudo-c2.sql
+supabase\012-admin.sql
 supabase\functions
 supabase\functions\evaluate-pronunciation
 supabase\functions\evaluate-pronunciation\index.ts
@@ -236,12 +239,14 @@ ANEXO D - ARQUIVOS SQL DE CONTEUDO
 009-conteudo-b2.sql
 010-conteudo-c1.sql
 011-conteudo-c2.sql
+012-admin.sql
 TEMPLATE-novo-conteudo.sql
 
 ============================================================
 ANEXO E - HISTORICO GIT (ultimos 25 commits)
 ============================================================
 
+2780c9f Kit atualizado automaticamente em 2026-12-07 23:44
 90db576 Kit atualizado automaticamente em 2026-12-07 23:42
 2a8f172 Kit atualizado automaticamente em 2026-12-07 23:40
 747d1cd Kit atualizado automaticamente em 2026-12-07 23:38
@@ -266,7 +271,6 @@ c8dabba Kit atualizado automaticamente em 2026-12-07 19:49
 145de53 force deploy
 a0f0ca7 Kit atualizado automaticamente em 2026-12-07 18:21
 fcacb4c Kit atualizado automaticamente em 2026-12-07 18:02
-dccce89 Kit atualizado automaticamente em 2026-12-07 18:01
 
 ============================================================
 ANEXO F - ESTADO ATUAL E PROXIMAS TAREFAS
