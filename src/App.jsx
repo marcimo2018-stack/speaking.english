@@ -36,6 +36,7 @@ import SettingsScreen from './components/SettingsScreen.jsx';
 import { Button, Alert } from './components/ui.jsx';
 import { computeStats, getReviewData } from './lib/utils.js';
 import { initTheme, saveTheme } from './lib/theme.js';
+import { checkIsAdmin } from './lib/admin.js';
 
 function mapSupabaseUser(user) {
   return {
@@ -94,6 +95,7 @@ export default function App() {
   const [exerciseIndex, setExerciseIndex] = useState(null);
   const [screen, setScreen] = useState('home');
   const [theme, setTheme] = useState(() => initTheme());
+  const [isAdmin, setIsAdmin] = useState(false);
 
   function toggleTheme() {
     const next = theme === 'dark' ? 'light' : 'dark';
@@ -162,6 +164,9 @@ export default function App() {
         } catch {
           setExploreMode(false);
         }
+
+        const admin = profile.is_guest ? false : await checkIsAdmin(profile.id);
+        setIsAdmin(admin);
       } catch (error) {
         setModulesError(error?.message ?? 'Erro ao carregar conteúdo.');
       } finally {
@@ -353,7 +358,8 @@ export default function App() {
           <SettingsScreen
             profile={profile}
             learningState={learningState}
-            exploreMode={exploreMode}
+            exploreMode={isAdmin || exploreMode}
+            isAdmin={isAdmin}
             onToggleExplore={toggleExplore}
             onChangeLevel={handleChangeLevel}
             onRedoPlacement={handleRedoPlacement}
@@ -406,7 +412,8 @@ export default function App() {
             progressMap={progressMap}
             profile={profile}
             learningState={learningState}
-            exploreMode={exploreMode}
+            exploreMode={isAdmin || exploreMode}
+            isAdmin={isAdmin}
             onSelectLesson={handleSelectLesson}
           />
         )}
