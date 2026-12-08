@@ -1,4 +1,4 @@
-﻿node_modules
+node_modules
 dist
 .env
 .env.local
@@ -11,3 +11,5 @@ dist
 
 scripts/.supabase-token
 
+
+scripts/.ai-enc-secret

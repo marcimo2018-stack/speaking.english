@@ -46,7 +46,11 @@ export async function decryptKey(payload: string) {
 }
 
 export async function loadConfig(serviceClient: any): Promise<AiConfig> {
-  const { data } = await serviceClient.from('ai_settings').select('*').eq('id', 1).maybeSingle();
+  let data: any = null;
+  try {
+    const r = await serviceClient.from('ai_runtime_config').select('*').eq('id', 1).maybeSingle();
+    data = r.data;
+  } catch { /* ignora */ }
 
   if (data?.api_key_enc) {
     return {

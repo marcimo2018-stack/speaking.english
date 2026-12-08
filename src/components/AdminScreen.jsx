@@ -87,10 +87,10 @@ export default function AdminScreen({ profile, onBack }) {
 
   async function loadAiConfig() {
     try {
-      const { data } = await supabase.functions.invoke('ai-config', { body: { action: 'get' } });
-      if (data?.config) {
-        setAiCfg(data.config);
-        setAiForm((f) => ({ ...f, provider: data.config.provider, model: data.config.model, baseUrl: data.config.base_url ?? '' }));
+      const { data } = await supabase.from('ai_runtime_config').select('provider,model,base_url,key_hint').eq('id', 1).maybeSingle();
+      if (data) {
+        setAiCfg(data);
+        setAiForm((f) => ({ ...f, provider: data.provider, model: data.model, baseUrl: data.base_url ?? '' }));
       }
     } catch { /* ignora */ }
   }
@@ -138,13 +138,27 @@ export default function AdminScreen({ profile, onBack }) {
     setAiBusy(true); setError(''); setMessage('');
     try {
       const { data, error: fnError } = await supabase.functions.invoke('ai-config', {
-        body: { action, provider: aiForm.provider, model: aiForm.model, baseUrl: aiForm.baseUrl || null, apiKey: aiForm.apiKey }
+        body: { action: action === 'set' ? 'encrypt' : action, provider: aiForm.provider, model: aiForm.model, baseUrl: aiForm.baseUrl || null, apiKey: aiForm.apiKey }
       });
       if (fnError) throw new Error(await lerErroFn(fnError));
       if (data?.error) throw new Error(data.error);
-      if (action === 'set') { setAiCfg(data.config); setAiForm((f) => ({ ...f, apiKey: '' })); setMessage('Chave salva e criptografada.'); }
+      if (action === 'set') {
+        const { error: upErr } = await supabase.from('ai_runtime_config').upsert({
+          id: 1, provider: aiForm.provider, model: aiForm.model,
+          base_url: aiForm.baseUrl || null, api_key_enc: data.enc,
+          key_hint: data.hint, updated_at: new Date().toISOString()
+        });
+        if (upErr) throw new Error(upErr.message);
+        setAiCfg({ provider: aiForm.provider, model: aiForm.model, base_url: aiForm.baseUrl || null, key_hint: data.hint });
+        setAiForm((f) => ({ ...f, apiKey: '' }));
+        setMessage('Chave salva com sucesso.');
+      }
       if (action === 'test') setMessage('Chave valida. O provedor respondeu.');
-      if (action === 'clear') { setAiCfg(null); setMessage('Chave removida.'); }
+      if (action === 'clear') {
+        const { error: clrErr } = await supabase.from('ai_runtime_config').upsert({ id: 1, provider: 'gemini', model: 'gemini-2.5-flash', base_url: null, api_key_enc: null, key_hint: null, updated_at: new Date().toISOString() });
+        if (clrErr) throw new Error(clrErr.message);
+        setAiCfg(null); setMessage('Chave removida. Voltou ao padrao do servidor.');
+      }
     } catch (e) { setError(e?.message ?? 'Falha na configuracao.'); }
     finally { setAiBusy(false); }
   }
