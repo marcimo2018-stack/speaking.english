@@ -3,7 +3,7 @@
 Gerada automaticamente por scripts/atualizar-kit.ps1
 Data: 2026-12-08 00:05
 Branch: main
-Ultimo commit: e671aa0 2026-12-07 Kit atualizado automaticamente em 2026-12-07 23:59
+Ultimo commit: 79b6b99 2026-12-08 Kit atualizado automaticamente em 2026-12-08 00:05
 
 # BASE DE CONHECIMENTO - ENGLISH AI
 
@@ -246,6 +246,7 @@ TEMPLATE-novo-conteudo.sql
 ANEXO E - HISTORICO GIT (ultimos 25 commits)
 ============================================================
 
+79b6b99 Kit atualizado automaticamente em 2026-12-08 00:05
 e671aa0 Kit atualizado automaticamente em 2026-12-07 23:59
 6eb75f7 Kit atualizado automaticamente em 2026-12-07 23:52
 2780c9f Kit atualizado automaticamente em 2026-12-07 23:44
@@ -270,7 +271,6 @@ c8dabba Kit atualizado automaticamente em 2026-12-07 19:49
 11de55d Kit atualizado automaticamente em 2026-12-07 19:39
 90892a1 Kit atualizado automaticamente em 2026-12-07 19:37
 44c8599 Fix: adiciona PlacementScreen e corrige build
-145de53 force deploy
 
 ============================================================
 ANEXO F - ESTADO ATUAL E PROXIMAS TAREFAS
