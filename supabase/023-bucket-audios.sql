@@ -4,8 +4,7 @@ on conflict (id) do nothing;
 
 drop policy if exists "audios leitura publica" on storage.objects;
 create policy "audios leitura publica" on storage.objects
-for select to anon, authenticated
-using (bucket_id = 'audios');
+for select to anon, authenticated using (bucket_id = 'audios');
 
 drop policy if exists "admin envia audios" on storage.objects;
 create policy "admin envia audios" on storage.objects

@@ -8,79 +8,100 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const outDir = join(root, 'supabase', 'gerados');
 mkdirSync(outDir, { recursive: true });
 
-function lerEnv() {
-  const out = {};
-  for (const linha of readFileSync(join(root, '.env'), 'utf8').split(/\r?\n/)) {
-    const m = linha.match(/^([A-Za-z0-9_]+)=(.*)$/);
-    if (m) out[m[1]] = m[2].trim();
-  }
-  return out;
+const env = {};
+for (const l of readFileSync(join(root, '.env'), 'utf8').split(/\r?\n/)) {
+  const m = l.match(/^([A-Za-z0-9_]+)=(.*)$/);
+  if (m) env[m[1]] = m[2].trim();
 }
 
-const env = lerEnv();
 const SUPA = env.VITE_SUPABASE_URL;
 const ANON = env.VITE_SUPABASE_ANON_KEY;
 const chave = process.env.AI_KEY || env.VITE_GEMINI_API_KEY;
-const baseUrl = (process.env.AI_BASE_URL || 'https://api.openai.com/v1').replace(/\/$/, '');
-const ttsModelo = process.env.AI_TTS_MODEL || 'qwen-audio-3.0-tts-plus';
-const voz = process.env.AI_TTS_VOICE || 'alloy';
+const modelo = process.env.TTS_MODELO || 'gemini-3.8-flash-tts';
+const voz = process.env.TTS_VOZ || 'Charon';
 
-const args = { limite: 0, concorrencia: 2, pausa: 700, teste: false, forcar: false };
+const args = { limite: 0, concorrencia: 3, pausa: 400, forcar: false };
 for (let i = 2; i < process.argv.length; i += 1) {
   const a = process.argv[i];
-  if (a === '--teste') args.teste = true;
-  else if (a === '--forcar') args.forcar = true;
+  if (a === '--forcar') args.forcar = true;
   else if (a === '--limite') args.limite = Number(process.argv[++i]) || 0;
-  else if (a === '--concorrencia') args.concorrencia = Math.max(1, Number(process.argv[++i]) || 2);
-  else if (a === '--pausa') args.pausa = Number(process.argv[++i]) || 700;
+  else if (a === '--concorrencia') args.concorrencia = Math.max(1, Number(process.argv[++i]) || 3);
+  else if (a === '--pausa') args.pausa = Number(process.argv[++i]) || 400;
 }
 
 const email = process.env.TEST_EMAIL;
 const senha = process.env.TEST_PASSWORD;
-if (!email || !senha) { console.log('Defina TEST_EMAIL e TEST_PASSWORD (login de admin).'); process.exit(1); }
-if (!chave) { console.log('Defina AI_KEY.'); process.exit(1); }
+if (!email || !senha) { console.log('Defina TEST_EMAIL e TEST_PASSWORD.'); process.exit(1); }
+if (!chave) { console.log('Sem chave Gemini.'); process.exit(1); }
 
 const db = createClient(SUPA, ANON);
 const login = await db.auth.signInWithPassword({ email, password: senha });
 if (login.error) { console.log('Login falhou: ' + login.error.message); process.exit(1); }
-console.log('Login OK: ' + email);
+console.log('Login OK | modelo ' + modelo + ' | voz ' + voz);
 
 const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
 const hashDe = (t) => createHash('sha1').update(String(t).toLowerCase().trim()).digest('hex').slice(0, 20);
 
-async function gerarMp3(texto) {
-  const res = await fetch(baseUrl + '/audio/speech', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + chave },
-    body: JSON.stringify({ model: ttsModelo, input: texto, voice: voz, response_format: 'mp3' })
-  });
-
-  if (!res.ok) throw new Error('HTTP ' + res.status + ': ' + (await res.text()).slice(0, 200));
-
-  const tipo = res.headers.get('content-type') ?? '';
-  const buffer = Buffer.from(await res.arrayBuffer());
-  if (tipo.includes('json') || buffer.length < 800) throw new Error('Resposta nao parece audio: ' + buffer.slice(0, 120).toString());
-  return buffer;
+function wav(pcmB64, taxa) {
+  const pcm = Buffer.from(pcmB64, 'base64');
+  const h = Buffer.alloc(44);
+  h.write('RIFF', 0);
+  h.writeUInt32LE(36 + pcm.length, 4);
+  h.write('WAVE', 8);
+  h.write('fmt ', 12);
+  h.writeUInt32LE(16, 16);
+  h.writeUInt16LE(1, 20);
+  h.writeUInt16LE(1, 22);
+  h.writeUInt32LE(taxa, 24);
+  h.writeUInt32LE(taxa * 2, 28);
+  h.writeUInt16LE(2, 32);
+  h.writeUInt16LE(16, 34);
+  h.write('data', 36);
+  h.writeUInt32LE(pcm.length, 40);
+  return Buffer.concat([h, pcm]);
 }
 
-if (args.teste) {
-  console.log('Testando TTS: ' + ttsModelo + ' voz ' + voz);
-  try {
-    const b = await gerarMp3('I am happy to see you today.');
-    writeFileSync(join(outDir, 'teste-tts.mp3'), b);
-    console.log('OK: ' + b.length + ' bytes salvos em supabase/gerados/teste-tts.mp3');
-    console.log('Ouça o arquivo para conferir a voz.');
-  } catch (e) {
-    console.log('FALHOU: ' + e.message);
+async function gerarWav(texto) {
+  let ultimo = '';
+
+  for (let t = 1; t <= 4; t += 1) {
+    try {
+      const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + modelo + ':generateContent?key=' + chave, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ role: 'user', parts: [{ text: texto }] }],
+          generationConfig: {
+            responseModalities: ['AUDIO'],
+            speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voz } } }
+          }
+        })
+      });
+
+      if (!res.ok) { ultimo = 'HTTP ' + res.status + ': ' + (await res.text()).slice(0, 140); }
+      else {
+        const d = await res.json();
+        const parte = (d?.candidates?.[0]?.content?.parts ?? []).find((p) => p?.inlineData?.data);
+        if (parte) {
+          const achou = (parte.inlineData.mimeType ?? '').match(/rate=(\d+)/);
+          return wav(parte.inlineData.data, achou ? Number(achou[1]) : 24000);
+        }
+        ultimo = 'resposta sem audio';
+      }
+    } catch (e) {
+      ultimo = String(e?.message ?? e);
+    }
+    await dormir(2000 * t);
   }
-  process.exit(0);
+
+  throw new Error(ultimo || 'falha apos 4 tentativas');
 }
 
-const { data: exercicios, error } = await db.from('exercises').select('id,type,data').in('type', ['dictation', 'pronunciation']);
+const { data: exs, error } = await db.from('exercises').select('id,type,data').in('type', ['dictation', 'pronunciation']);
 if (error) { console.log('Erro ao ler exercicios: ' + error.message); process.exit(1); }
 
 const mapa = new Map();
-for (const ex of exercicios ?? []) {
+for (const ex of exs ?? []) {
   const texto = ex.type === 'dictation' ? ex.data?.text : ex.data?.phrase;
   if (!texto) continue;
   if (!args.forcar && ex.data?.audio_url) continue;
@@ -92,9 +113,9 @@ for (const ex of exercicios ?? []) {
 let itens = [...mapa.entries()];
 if (args.limite) itens = itens.slice(0, args.limite);
 
-console.log('Frases unicas para gerar: ' + itens.length);
-console.log('Exercicios afetados: ' + itens.reduce((s, [, v]) => s + v.exercicios.length, 0));
+console.log('Frases unicas: ' + itens.length + ' | exercicios afetados: ' + itens.reduce((s, [, v]) => s + v.exercicios.length, 0));
 console.log('');
+if (!itens.length) { console.log('Nada pendente.'); process.exit(0); }
 
 const cachePath = join(outDir, 'audios-cache.json');
 const cache = existsSync(cachePath) ? JSON.parse(readFileSync(cachePath, 'utf8')) : {};
@@ -106,14 +127,14 @@ async function worker() {
   while (indice < itens.length) {
     const meu = indice++;
     const [h, info] = itens[meu];
-    const arquivo = h + '.mp3';
+    const arquivo = h + '.wav';
 
     try {
       let url = cache[h];
 
       if (!url) {
-        const buffer = await gerarMp3(info.texto);
-        const { error: upErr } = await db.storage.from('audios').upload(arquivo, new Blob([buffer], { type: 'audio/mpeg' }), { contentType: 'audio/mpeg', upsert: true });
+        const buffer = await gerarWav(info.texto);
+        const { error: upErr } = await db.storage.from('audios').upload(arquivo, new Blob([buffer], { type: 'audio/wav' }), { contentType: 'audio/wav', upsert: true });
         if (upErr) throw new Error('upload: ' + upErr.message);
         url = db.storage.from('audios').getPublicUrl(arquivo).data.publicUrl;
         cache[h] = url;
@@ -131,7 +152,7 @@ async function worker() {
       console.log('[' + (feitas + falhas.length) + '/' + itens.length + '] OK ' + info.texto.slice(0, 40) + ' resta ~' + eta + 'min');
     } catch (e) {
       falhas.push({ texto: info.texto, erro: String(e?.message ?? e) });
-      console.log('[' + (feitas + falhas.length) + '/' + itens.length + '] FALHA ' + info.texto.slice(0, 30) + ' -> ' + String(e?.message ?? e).slice(0, 90));
+      console.log('[' + (feitas + falhas.length) + '/' + itens.length + '] FALHA ' + info.texto.slice(0, 28) + ' -> ' + String(e?.message ?? e).slice(0, 90));
     }
 
     await dormir(args.pausa);
@@ -139,8 +160,8 @@ async function worker() {
 }
 
 await Promise.all(Array.from({ length: args.concorrencia }, () => worker()));
-
 writeFileSync(join(outDir, 'audios-falhas.json'), JSON.stringify(falhas, null, 2), 'utf8');
+
 console.log('');
 console.log('Tempo: ' + Math.round((Date.now() - inicio) / 60000) + ' min | Sucesso: ' + feitas + ' | Falhas: ' + falhas.length);
-if (falhas.length) console.log('Falhas em supabase/gerados/audios-falhas.json. Rode de novo para tentar apenas elas.');
+if (falhas.length) console.log('Rode de novo: ele processa apenas o que falta.');

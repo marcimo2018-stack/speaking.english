@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { Button, Card, Badge, Alert } from '../ui.jsx';
 import { playResultSound } from '../../lib/utils.js';
+import { urlDoExercicio } from '../../lib/voz.js';
 import {
   speakEnglish,
   stopSpeaking,
@@ -180,12 +181,12 @@ export default function PronunciationExercise({ exercise, onFinish }) {
       )}
 
       <div className="mt-4 flex flex-col gap-3 sm:flex-row">
-        <Button variant="outline" onClick={() => speakEnglish(data.phrase, { rate: 1, url: data.audio_url })}>
+        <Button variant="outline" onClick={() => speakEnglish(data.phrase, { rate: 1, url: urlDoExercicio(data) })}>
           <Volume2 size={18} />
           Ouvir normal
         </Button>
 
-        <Button variant="outline" onClick={() => speakEnglish(data.phrase, { rate: 0.7, url: data.audio_url })}>
+        <Button variant="outline" onClick={() => speakEnglish(data.phrase, { rate: 0.7, url: urlDoExercicio(data) })}>
           <Clock size={18} />
           Ouvir devagar
         </Button>

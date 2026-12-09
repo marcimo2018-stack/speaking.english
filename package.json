@@ -15,6 +15,7 @@
     "@dnd-kit/utilities": "^3.2.2",
     "@google/genai": "^3.7.0",
     "@supabase/supabase-js": "^2.120.0",
+    "kokoro-js": "^1.2.1",
     "lucide-react": "^1.88.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

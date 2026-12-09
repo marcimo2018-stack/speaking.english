@@ -16,6 +16,8 @@ import { Button, Card, Badge, Alert } from './ui.jsx';
 import AdminScreen from './AdminScreen.jsx';
 import { checkIsAdmin } from '../lib/admin.js';
 import { exportContent, importContent, exportProgressCsv } from '../lib/backup.js';
+import { getVoz, setVoz, urlAmostra } from '../lib/voz.js';
+import { speakEnglish } from '../lib/googleAI.js';
 
 const LEVELS = [
   { value: 'a1', label: 'A1 - Iniciante' },
@@ -44,6 +46,13 @@ export default function SettingsScreen({
   const fileRef = useRef(null);
 
   const currentLevel = String(learningState?.cefr_level ?? 'a1').toLowerCase();
+  const [voz, setVozEstado] = useState(() => getVoz());
+
+  function escolherVoz(v) {
+    setVoz(v);
+    setVozEstado(v);
+    speakEnglish('Hello, how are you today?', { url: urlAmostra(v) });
+  }
 
   useEffect(() => {
     async function load() {
@@ -209,6 +218,41 @@ export default function SettingsScreen({
         </p>
       </Card>
 
+      <Card className="mt-4 p-5">
+        <div className="flex items-center gap-2">
+          <Compass size={18} className="text-blue-600" />
+          <h2 className="text-lg font-extrabold text-slate-900">Voz do áudio</h2>
+        </div>
+
+        <p className="mt-2 text-sm text-slate-600">
+          Escolha a voz que você prefere ouvir nos ditados e nas frases de pronúncia.
+          Ao tocar em uma opção, você ouve uma amostra.
+        </p>
+
+        <div className="mt-4 grid gap-2 sm:grid-cols-2">
+          <button
+            onClick={() => escolherVoz('f')}
+            className={
+              'rounded-2xl border px-4 py-3 text-left text-sm font-semibold transition ' +
+              (voz === 'f' ? 'border-blue-500 bg-blue-50 text-blue-800' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50')
+            }
+          >
+            Feminina
+            {voz === 'f' && <Check size={16} className="ml-2 inline" />}
+          </button>
+
+          <button
+            onClick={() => escolherVoz('m')}
+            className={
+              'rounded-2xl border px-4 py-3 text-left text-sm font-semibold transition ' +
+              (voz === 'm' ? 'border-blue-500 bg-blue-50 text-blue-800' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50')
+            }
+          >
+            Masculina
+            {voz === 'm' && <Check size={16} className="ml-2 inline" />}
+          </button>
+        </div>
+      </Card>
       <Card className="mt-4 p-5">
         <div className="flex items-start justify-between gap-4">
           <div>
