@@ -133,7 +133,18 @@ export function getEnglishVoices() {
     .filter((voice) => voice.lang?.toLowerCase().startsWith('en'));
 }
 
-export function speakEnglish(text, { rate = 1, onEnd } = {}) {
+export function speakEnglish(text, { rate = 1, onEnd, url } = {}) {
+  if (url) {
+    try {
+      const audio = new Audio(url);
+      audio.playbackRate = rate;
+      audio.onended = () => onEnd?.();
+      audio.onerror = () => onEnd?.();
+      audio.play().catch(() => onEnd?.());
+      return;
+    } catch { /* usa TTS */ }
+  }
+
   if (!('speechSynthesis' in window)) {
     onEnd?.();
     return;

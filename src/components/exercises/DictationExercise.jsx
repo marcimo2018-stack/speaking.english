@@ -63,12 +63,12 @@ export default function DictationExercise({ exercise, onFinish }) {
       </p>
 
       <div className="mt-4 flex flex-col gap-3 sm:flex-row">
-        <Button variant="outline" onClick={() => speakEnglish(data.text, { rate: 1 })}>
+        <Button variant="outline" onClick={() => speakEnglish(data.text, { rate: 1, url: data.audio_url })}>
           <Volume2 size={18} />
           Velocidade normal
         </Button>
 
-        <Button variant="outline" onClick={() => speakEnglish(data.text, { rate: 0.7 })}>
+        <Button variant="outline" onClick={() => speakEnglish(data.text, { rate: 0.7, url: data.audio_url })}>
           <Clock size={18} />
           Velocidade lenta
         </Button>
