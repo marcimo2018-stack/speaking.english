@@ -1,9 +1,9 @@
 # DOCUMENTACAO TECNICA - ENGLISH AI
 
 Gerada automaticamente por scripts/atualizar-kit.ps1
-Data: 2026-12-08 03:20
+Data: 2026-12-08 23:19
 Branch: main
-Ultimo commit: 869f8cb 2026-12-08 Geracao de aulas e exercicios lendo com login do usuario
+Ultimo commit: 44d5815 2026-12-08 Kit atualizado automaticamente em 2026-12-08 03:20
 
 # BASE DE CONHECIMENTO - ENGLISH AI
 
@@ -244,7 +244,21 @@ supabase\functions\evaluate-pronunciation\index.ts
 supabase\functions\tutor
 supabase\functions\tutor\index.ts
 supabase\gerados
+supabase\gerados\aulas-a1-parte1.sql
+supabase\gerados\aulas-backup.json
 supabase\gerados\aulas-falhas.json
+supabase\gerados\aulas-parte1.sql
+supabase\gerados\aulas-parte10.sql
+supabase\gerados\aulas-parte11.sql
+supabase\gerados\aulas-parte2.sql
+supabase\gerados\aulas-parte3.sql
+supabase\gerados\aulas-parte4.sql
+supabase\gerados\aulas-parte5.sql
+supabase\gerados\aulas-parte6.sql
+supabase\gerados\aulas-parte7.sql
+supabase\gerados\aulas-parte8.sql
+supabase\gerados\aulas-parte9.sql
+supabase\gerados\aulas-progresso.json
 supabase\gerados\definir-ia.sql
 supabase\gerados\exercicios-a1-parte1.sql
 supabase\gerados\exercicios-a1-parte2.sql
@@ -309,6 +323,7 @@ TEMPLATE-novo-conteudo.sql
 ANEXO E - HISTORICO GIT (ultimos 25 commits)
 ============================================================
 
+44d5815 Kit atualizado automaticamente em 2026-12-08 03:20
 869f8cb Geracao de aulas e exercicios lendo com login do usuario
 3d9e210 Admin: buscar modelos do provedor e escolher em lista
 ef35c3a Teste de chave com max_tokens maior e erro detalhado; script local de provedor
@@ -333,7 +348,6 @@ e671aa0 Kit atualizado automaticamente em 2026-12-07 23:59
 747d1cd Kit atualizado automaticamente em 2026-12-07 23:38
 de34e13 Kit atualizado automaticamente em 2026-12-07 23:36
 445ddd6 Kit atualizado automaticamente em 2026-12-07 23:35
-142b926 Kit atualizado automaticamente em 2026-12-07 23:29
 
 ============================================================
 ANEXO F - ESTADO ATUAL E PROXIMAS TAREFAS
