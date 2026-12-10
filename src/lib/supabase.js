@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
+import { carregarConteudoLocal } from './conteudoLocal.js';
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
@@ -55,7 +56,7 @@ function appendHistory(existing, score) {
   return [...history, clampScore(score)].slice(-5);
 }
 
-export async function getLearningPath() {
+export async function getLearningPathRemoto() {
   ensureSupabase();
 
   const [modulesResponse, lessonsResponse, exercisesResponse] = await Promise.all([
@@ -216,13 +217,13 @@ export async function saveMyExerciseProgress({ exerciseId, score = 0, completed 
   return payload;
 }
 
-export async function getProgressMap(profile) {
+export async function getProgressMapRemoto(profile) {
   if (!profile) return {};
   if (profile.is_guest) return getGuestProgress();
   return getMyProgressMap();
 }
 
-export async function saveExerciseProgress({ profile, exerciseId, score = 0, completed = false, lastResult = null }) {
+export async function saveExerciseProgressRemoto({ profile, exerciseId, score = 0, completed = false, lastResult = null }) {
   if (!profile) throw new Error('Nenhum perfil ativo para salvar progresso.');
 
   if (profile.is_guest) {
@@ -281,4 +282,84 @@ export async function saveLearningState(profile, state) {
 
   if (error) throw error;
   return payload;
+}
+
+function chaveProgressoLocal(id) {
+  return 'english_ai_progress_' + id;
+}
+
+export function getProgressoLocal(id) {
+  return readJson(chaveProgressoLocal(id), {});
+}
+
+export function setProgressoLocal(id, mapa) {
+  writeJson(chaveProgressoLocal(id), mapa);
+}
+
+export async function getLearningPath(preferirRemoto = false) {
+  if (!preferirRemoto) {
+    try {
+      const local = await carregarConteudoLocal();
+      if (local?.length) return local;
+    } catch { /* tenta remoto */ }
+  }
+
+  try {
+    return await getLearningPathRemoto();
+  } catch (erro) {
+    const local = await carregarConteudoLocal().catch(() => []);
+    if (local.length) return local;
+    throw erro;
+  }
+}
+
+export async function getProgressMap(profile) {
+  if (!profile) return {};
+
+  const local = profile.is_guest ? getGuestProgress() : getProgressoLocal(profile.id);
+
+  let remoto = {};
+  try {
+    remoto = await getProgressMapRemoto(profile);
+  } catch { /* offline */ }
+
+  const saida = { ...remoto };
+
+  for (const [id, registro] of Object.entries(local)) {
+    const doRemoto = saida[id];
+    if (!doRemoto) { saida[id] = registro; continue; }
+    const tLocal = new Date(registro.last_attempt_at ?? 0).getTime();
+    const tRemoto = new Date(doRemoto.last_attempt_at ?? 0).getTime();
+    if (tLocal >= tRemoto) saida[id] = registro;
+  }
+
+  return saida;
+}
+
+export async function saveExerciseProgress({ profile, exerciseId, score = 0, completed = false, lastResult = null }) {
+  if (!profile) throw new Error('Nenhum perfil ativo para salvar progresso.');
+
+  const mapa = profile.is_guest ? getGuestProgress() : getProgressoLocal(profile.id);
+  const anterior = mapa[exerciseId];
+  const historico = Array.isArray(anterior?.score_history) ? anterior.score_history : [];
+
+  const registro = {
+    exercise_id: exerciseId,
+    completed,
+    score: clampScore(score),
+    attempts: (anterior?.attempts ?? 0) + 1,
+    score_history: [...historico, clampScore(score)].slice(-5),
+    last_result: lastResult,
+    last_attempt_at: new Date().toISOString()
+  };
+
+  mapa[exerciseId] = registro;
+  if (profile.is_guest) saveGuestProgress(mapa);
+  else setProgressoLocal(profile.id, mapa);
+
+  try {
+    await saveExerciseProgressRemoto({ profile, exerciseId, score, completed, lastResult });
+  } catch { /* offline: fica no local */ }
+
+  return registro;
 }

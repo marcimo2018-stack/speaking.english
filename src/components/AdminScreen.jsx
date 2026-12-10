@@ -80,7 +80,7 @@ export default function AdminScreen({ profile, onBack }) {
   const [genBusy, setGenBusy] = useState(false);
 
   async function reload() {
-    const path = await getLearningPath();
+    const path = await getLearningPath(true);
     setModules(path);
     return path;
   }

@@ -13,3 +13,5 @@ scripts/.supabase-token
 
 
 scripts/.ai-enc-secret
+
+backup-total/

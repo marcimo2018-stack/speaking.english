@@ -1,4 +1,4 @@
-﻿import { defineConfig } from 'vite';
+import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
@@ -56,8 +56,23 @@ export default defineConfig({
         ]
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,woff,woff2}'],
-        navigateFallback: '/index.html',
+        globPatterns: ['**/*.{js,css,html,svg,png,json,woff,woff2}'],
+        runtimeCaching: [
+        {
+          urlPattern: ({ url }) => url.pathname.includes('/storage/v1/object/public/audios/'),
+          handler: 'CacheFirst',
+          options: {
+            cacheName: 'audios-v1',
+            expiration: { maxEntries: 2500, maxAgeSeconds: 60 * 60 * 24 * 60 },
+            cacheableResponse: { statuses: [0, 200] }
+          }
+        },
+        {
+          urlPattern: ({ url }) => url.pathname.endsWith('/conteudo.json'),
+          handler: 'StaleWhileRevalidate',
+          options: { cacheName: 'conteudo-v1' }
+        }
+      ],      navigateFallback: '/index.html',
         cleanupOutdatedCaches: true,
         clientsClaim: true,
         skipWaiting: true
