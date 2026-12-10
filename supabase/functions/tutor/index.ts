@@ -1,139 +1,72 @@
-const corsHeaders = {
+import { createClient } from 'npm:@supabase/supabase-js@2';
+import { decryptKey, callAI } from '../_shared/ai.ts';
+
+const cors = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
   'Access-Control-Allow-Methods': 'POST, OPTIONS'
 };
 
-function json(payload: unknown, status = 200) {
-  return new Response(JSON.stringify(payload), {
-    status,
-    headers: { ...corsHeaders, 'Content-Type': 'application/json' }
-  });
+function json(p: unknown, s = 200) {
+  return new Response(JSON.stringify(p), { status: s, headers: { ...cors, 'Content-Type': 'application/json' } });
 }
 
-function sleep(ms: number) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
-async function callGemini(apiKey: string, payload: unknown) {
-  const preferred = Deno.env.get('GEMINI_MODEL') ?? 'gemini-2.5-flash';
-
-  const models = Array.from(new Set([
-    preferred,
-    'gemini-2.0-flash',
-    'gemini-flash-latest',
-    'gemini-1.5-flash'
-  ]));
-
-  let lastDetail = '';
-
-  for (const model of models) {
-    for (let attempt = 0; attempt < 3; attempt += 1) {
-      const response = await fetch(
-        'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent?key=' + apiKey,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        }
-      );
-
-      if (response.ok) return await response.json();
-
-      lastDetail = await response.text();
-
-      const retryable = response.status === 503 || response.status === 429 || response.status === 500;
-      if (!retryable) break;
-
-      await sleep(700 * (attempt + 1));
-    }
+async function obterConfig(db: any) {
+  const { data } = await db.from('ai_runtime_config').select('*').eq('id', 1).maybeSingle();
+  if (data?.api_key_enc) {
+    return { provider: data.provider, model: data.model, baseUrl: data.base_url, apiKey: await decryptKey(data.api_key_enc) };
   }
-
-  throw new Error('IA_OCUPADA:' + lastDetail.slice(0, 200));
+  const fallback = Deno.env.get('GEMINI_API_KEY');
+  if (!fallback) throw new Error('Nenhuma chave de IA configurada.');
+  return { provider: 'gemini', model: Deno.env.get('GEMINI_MODEL') ?? 'gemini-2.5-flash', baseUrl: null, apiKey: fallback };
 }
 
 Deno.serve(async (req) => {
-  if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
-  if (req.method !== 'POST') return json({ error: 'Método não permitido.' }, 405);
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
+  if (req.method !== 'POST') return json({ error: 'Metodo nao permitido.' }, 405);
 
   try {
-    const authHeader = req.headers.get('Authorization') ?? '';
-    const supabaseUrl = Deno.env.get('SUPABASE_URL');
-    const supabaseAnonKey = Deno.env.get('SUPABASE_ANON_KEY');
+    const url = Deno.env.get('SUPABASE_URL')!;
+    const anon = Deno.env.get('SUPABASE_ANON_KEY')!;
+    const db = createClient(url, anon, { global: { headers: { Authorization: req.headers.get('Authorization') ?? '' } } });
 
-    if (!supabaseUrl || !supabaseAnonKey) {
-      return json({ error: 'Configuração do Supabase ausente.' }, 500);
-    }
-
-    const { createClient } = await import('npm:@supabase/supabase-js@2');
-
-    const supabase = createClient(supabaseUrl, supabaseAnonKey, {
-      global: { headers: { Authorization: authHeader } }
-    });
-
-    const { data: userData, error: userError } = await supabase.auth.getUser();
-
-    if (userError || !userData?.user) {
-      return json({ error: 'Faça login para usar o Tutor IA.' }, 401);
-    }
-
-    const apiKey = Deno.env.get('GEMINI_API_KEY');
-    if (!apiKey) return json({ error: 'GEMINI_API_KEY não configurada no servidor.' }, 500);
+    const { data: userData, error: userError } = await db.auth.getUser();
+    if (userError || !userData?.user) return json({ error: 'Faca login para usar o tutor.' }, 401);
 
     const body = await req.json();
-    const message = String(body?.message ?? '').slice(0, 2000);
-    const context = body?.context ?? {};
-    const history = Array.isArray(body?.history) ? body.history.slice(-10) : [];
+    const fonte = Array.isArray(body?.history) ? body.history : Array.isArray(body?.messages) ? body.messages : [];
+    const mensagem = String(body?.message ?? body?.question ?? body?.prompt ?? (fonte.length ? fonte[fonte.length - 1]?.content : '') ?? '').slice(0, 2000);
+    if (!mensagem) return json({ error: 'Mensagem vazia.' }, 400);
 
-    if (!message.trim()) return json({ error: 'Mensagem vazia.' }, 400);
+    const cfg = await obterConfig(db);
+    const nivel = String(body?.context?.cefrLevel ?? body?.level ?? 'a1').toLowerCase();
+    const tema = String(body?.context?.currentLesson?.title ?? body?.lessonTitle ?? '').slice(0, 200);
+    const idioma = ['a1', 'a2'].includes(nivel) ? 'portugues' : 'ingles';
 
-    const level = String(context?.cefrLevel ?? 'a1').toLowerCase();
-
-    const languageRule = level === 'b1'
-      ? 'Use 70% inglês e 30% português.'
-      : ['b2', 'c1', 'c2'].includes(level)
-        ? 'Responda 100% em inglês, salvo se o aluno pedir português.'
-        : 'Explique em português e use inglês nos exemplos.';
-
-    const systemInstruction = [
-      'Você é um Tutor Especialista em Ensino de Língua Inglesa baseado no CEFR.',
-      'Guie o aluno do Pré-A1 ao C2 com precisão gramatical e fluência comunicativa.',
-      'Regra 30/20/50: input contextualizado, estrutura, output ativo.',
-      'Avance apenas com domínio de pelo menos 80%.',
-      languageRule,
-      'Nunca invente progresso. Use somente o contexto fornecido.',
-      'Corrija erros com explicação curta.',
-      'Sempre termine com uma pergunta prática ou desafio.',
-      'Contexto do aluno: ' + JSON.stringify(context)
+    const sistema = [
+      'Voce e um tutor de ingles paciente e didatico para brasileiros.',
+      'Nivel do aluno: ' + nivel.toUpperCase() + '. Responda em ' + idioma + '.',
+      'Tema atual: ' + (tema || 'geral') + '.',
+      'Explique com exemplos curtos em ingles e traducao em portugues.',
+      'Seja conciso: no maximo 6 frases.'
     ].join('\n');
 
-    const contents = [
-      ...history.map((item: any) => ({
-        role: item?.role === 'assistant' ? 'model' : 'user',
-        parts: [{ text: String(item?.content ?? '').slice(0, 2000) }]
-      })),
-      { role: 'user', parts: [{ text: message }] }
-    ];
+    const historico = fonte.slice(0, -1).slice(-6).map((h: any) => ({ role: h.role === 'assistant' ? 'assistant' : 'user', content: String(h.content ?? '') }));
+    const messages = [...historico, { role: 'user', content: mensagem }];
 
-    const data = await callGemini(apiKey, {
-      systemInstruction: { parts: [{ text: systemInstruction }] },
-      contents,
-      generationConfig: { temperature: 0.4, maxOutputTokens: 800 }
-    });
+    const rapido = /plus|max|thinking|pro$/i.test(cfg.model) && ['custom', 'openai', 'groq', 'deepseek'].includes(cfg.provider);
+    const cfgRapido = rapido ? { ...cfg, model: 'qwen3.8-flash' } : cfg;
 
-    const reply = (data?.candidates?.[0]?.content?.parts ?? [])
-      .map((part: any) => part?.text ?? '')
-      .join('')
-      .trim();
+    let reply = await callAI(cfgRapido, { system: sistema, messages, temperature: 0.6, maxTokens: 2000 });
 
-    return json({ reply: reply || 'Não foi possível gerar resposta agora.' });
-  } catch (error) {
-    const message = String(error?.message ?? '');
-
-    if (message.startsWith('IA_OCUPADA')) {
-      return json({ error: 'A IA está sobrecarregada agora. Tente novamente em alguns segundos.' });
+    if (!String(reply).trim()) {
+      reply = await callAI(cfgRapido, { system: 'Responda em portugues, em ate 4 frases, como tutor de ingles.', messages: [{ role: 'user', content: mensagem }], temperature: 0.6, maxTokens: 2000 });
     }
 
-    return json({ error: message || 'Erro interno no tutor.' });
+    if (!String(reply).trim()) return json({ error: 'O modelo respondeu vazio duas vezes. Troque o modelo em Administracao.' }, 502);
+
+    return json({ ok: true, reply, provider: cfgRapido.provider, model: cfgRapido.model });
+  } catch (error) {
+    return json({ error: String(error?.message ?? 'Erro interno.').slice(0, 300) }, 500);
   }
 });
