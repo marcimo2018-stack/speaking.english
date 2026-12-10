@@ -120,10 +120,18 @@ export default function AuthScreen({ onProfile, onGuest }) {
 
                 <button
         type="button"
-        onClick={() => {
-          supabase.auth
-            .signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.origin } })
-            .then((r) => { if (r.error) window.alert(r.error.message); });
+        onClick={async () => {
+          try {
+            const { data, error } = await supabase.auth.signInWithOAuth({
+              provider: 'google',
+              options: { redirectTo: window.location.origin, queryParams: { prompt: 'select_account' } }
+            });
+            if (error) { console.log('GOOGLE erro:', error); window.alert('Google: ' + error.message); return; }
+            if (data?.url) window.location.href = data.url;
+          } catch (e) {
+            console.log('GOOGLE falha:', e);
+            window.alert('Falha ao abrir o Google: ' + (e?.message ?? e));
+          }
         }}
         className="flex w-full items-center justify-center gap-3 rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm font-extrabold text-slate-800 shadow-sm transition hover:bg-slate-50 active:scale-[0.99]"
       >
