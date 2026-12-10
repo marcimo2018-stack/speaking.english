@@ -123,6 +123,7 @@ export default function LessonScreen({ lesson, progressMap, onBack, onStartExerc
       {aba === 'praticar' && (
         <div className="animate-fade-in-up">
           {!liberado ? (
+            <>
             <Alert variant="info" className="mt-4">
               Recomendamos ler a aula antes de praticar. Assim você treina o que acabou de estudar.
             </Alert>
@@ -134,6 +135,7 @@ export default function LessonScreen({ lesson, progressMap, onBack, onStartExerc
                 Praticar mesmo assim
               </Button>
             </div>
+            </>
           ) : (
             <>
               <Card className="mt-4 p-4">
