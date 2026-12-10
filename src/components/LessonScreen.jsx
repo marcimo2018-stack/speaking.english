@@ -34,7 +34,7 @@ export default function LessonScreen({ lesson, progressMap, onBack, onStartExerc
     <div className="mx-auto max-w-3xl">
       <Button variant="ghost" size="sm" onClick={onBack}>
         <ArrowLeft size={16} />
-        Voltar para trilhas
+        Voltar ao início
       </Button>
 
       <Card className="app-hero animate-fade-in-up mt-4 border-0 p-5 text-white">
@@ -73,11 +73,10 @@ export default function LessonScreen({ lesson, progressMap, onBack, onStartExerc
           Aprender
         </button>
         <button
-          onClick={() => liberado && setAba('praticar')}
+          onClick={() => setAba('praticar')}
           className={cn(
             'flex items-center justify-center gap-2 rounded-xl px-3 py-3 text-sm font-extrabold transition',
             aba === 'praticar' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500',
-            !liberado && 'opacity-50'
           )}
         >
           <PenLine size={18} />
@@ -125,8 +124,16 @@ export default function LessonScreen({ lesson, progressMap, onBack, onStartExerc
         <div className="animate-fade-in-up">
           {!liberado ? (
             <Alert variant="info" className="mt-4">
-              Leia a aula na aba Aprender antes de praticar. Assim você treina o que estudou.
+              Recomendamos ler a aula antes de praticar. Assim você treina o que acabou de estudar.
             </Alert>
+            <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+              <Button variant="outline" onClick={() => setAba('aprender')}>
+                Ler a aula primeiro
+              </Button>
+              <Button onClick={() => setLiberado(true)}>
+                Praticar mesmo assim
+              </Button>
+            </div>
           ) : (
             <>
               <Card className="mt-4 p-4">

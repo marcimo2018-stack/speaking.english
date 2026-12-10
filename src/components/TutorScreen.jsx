@@ -81,7 +81,7 @@ export default function TutorScreen({
             entre com sua conta de e-mail e senha.
           </p>
           <Button className="mt-6 w-full" onClick={onBack}>
-            Voltar para as trilhas
+            Voltar ao início
           </Button>
         </Card>
       </div>

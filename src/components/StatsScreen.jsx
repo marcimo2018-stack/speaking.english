@@ -7,7 +7,7 @@ function num(v, d = 0) {
   return Number.isFinite(n) ? n : d;
 }
 
-export default function StatsScreen({ profile, progressMap, learningState, modules }) {
+export default function StatsScreen({ profile, progressMap, learningState, modules, onBack }) {
   const registros = Object.values(progressMap ?? {});
 
   const tentados = registros.filter((r) => r && num(r.attempts) > 0);
