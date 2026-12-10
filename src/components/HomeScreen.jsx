@@ -4,6 +4,7 @@ import {
 } from 'lucide-react';
 import { Button, Card, Badge, Alert } from './ui.jsx';
 import { getLessonProgress, isLessonMastered, cn } from '../lib/utils.js';
+import InstallCard from './InstallCard.jsx';
 
 const NIVEIS = ['todos', 'a1', 'a2', 'b1', 'b2', 'c1', 'c2'];
 
@@ -82,6 +83,8 @@ export default function HomeScreen({
           </button>
         )}
       </Card>
+
+      <InstallCard />
 
       {error && <Alert variant="error" className="mt-4">{error}</Alert>}
 
