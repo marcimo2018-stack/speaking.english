@@ -401,7 +401,7 @@ export default function App() {
             onBack={goHome}
           />
         ) : exercise ? (
-          <ExercisePlayer key={currentExercise.id} 
+          <ExercisePlayer key={exerciseIndex} 
             exercise={exercise}
             lessonTitle={selectedLesson.title}
             hasNext={exerciseIndex < selectedLesson.exercises.length - 1}
