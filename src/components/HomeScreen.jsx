@@ -160,8 +160,7 @@ export default function HomeScreen({
                     return (
                       <button
                         key={l.id}
-                        disabled={!liberada}
-                        onClick={() => { console.log("CLIQUE aula", l.id, "handler:", typeof onSelectLesson); if (liberada) onSelectLesson?.(l); }}
+                        onClick={() => { console.log("CLIQUE aula", l.id, typeof onSelectLesson); if (typeof onSelectLesson === "function") onSelectLesson(l); else window.alert("Handler de abertura ausente"); }}
                         className={cn(
                           'flex w-full items-center gap-3 px-4 py-4 text-left transition',
                           liberada ? 'active:bg-slate-50 dark:active:bg-slate-800' : 'opacity-50'
