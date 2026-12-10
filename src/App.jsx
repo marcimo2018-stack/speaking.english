@@ -11,6 +11,7 @@ import {
   Settings,
   Sun,
   Moon
+  Home,
 } from 'lucide-react';
 import {
   isSupabaseConfigured,
@@ -430,6 +431,15 @@ export default function App() {
         )}
       </ErrorBoundary>
       </main>
+      {screen !== 'home' && (
+        <button
+          onClick={() => setScreen('home')}
+          aria-label="Ir para o inicio"
+          className="fab-inicio fixed bottom-24 right-4 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-blue-600 text-white shadow-xl transition active:scale-95 sm:bottom-6"
+        >
+          <Home size={22} />
+        </button>
+      )}
     </div>
   );
 }

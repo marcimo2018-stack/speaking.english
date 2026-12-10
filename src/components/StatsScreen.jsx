@@ -1,5 +1,5 @@
-import { Flame, Target, Trophy, TrendingUp, Puzzle, Headphones, Mic } from 'lucide-react';
-import { Card, Badge, ProgressRing } from './ui.jsx';
+import { ArrowLeft, Flame, Target, Trophy, TrendingUp, Puzzle, Headphones, Mic } from 'lucide-react';
+import { Button, Card, Badge, ProgressRing } from './ui.jsx';
 import { getExerciseTypeLabel, cn } from '../lib/utils.js';
 
 function num(v, d = 0) {
@@ -38,6 +38,10 @@ export default function StatsScreen({ profile, progressMap, learningState, modul
 
   return (
     <div className="mx-auto max-w-3xl">
+      <Button variant="ghost" size="sm" onClick={() => onBack?.()}>
+        <ArrowLeft size={16} />
+        Voltar ao início
+      </Button>
       <Card className="app-hero animate-fade-in-up border-0 p-5 text-white">
         <div className="flex items-center justify-between gap-4">
           <div>
