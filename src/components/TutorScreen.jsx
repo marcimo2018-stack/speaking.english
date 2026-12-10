@@ -131,10 +131,13 @@ export default function TutorScreen({
         history: nextMessages.slice(-10)
       });
 
-      const updated = [...nextMessages, { role: 'assistant', content: reply }];
+      console.log('TUTOR reply:', JSON.stringify(reply));
+      if (!reply) setError('A IA retornou resposta vazia. Veja o console.');
+      const updated = [...nextMessages, { role: 'assistant', content: reply || '(resposta vazia)' }];
       setMessages(updated);
       saveHistory(profile.id, updated);
     } catch (sendError) {
+      console.log('TUTOR erro:', sendError);
       setError(sendError?.message ?? 'Erro ao falar com o tutor.');
     } finally {
       setLoading(false);
