@@ -146,7 +146,7 @@ export default function LessonScreen({ lesson, progressMap, onBack, onStartExerc
                       {progresso.completed}/{progresso.total} exercícios · domínio exige média 80%
                     </p>
                   </div>
-                  <Button onClick={() => onStartExercise(indiceInicial)}>
+                  <Button onClick={() => { console.log("CLIQUE comecar", indiceInicial, "handler:", typeof onStartExercise); onStartExercise?.(indiceInicial); }}>
                     <Play size={18} />
                     {progresso.completed > 0 ? 'Continuar' : 'Começar'}
                   </Button>
