@@ -100,12 +100,19 @@ export default function App() {
   const [screen, setScreen] = useState('home');
   const [theme, setTheme] = useState(() => initTheme());
   const [isAdmin, setIsAdmin] = useState(false);
-  const [mostrarSenha, setMostrarSenha] = useState(() => {
+  const [mostrarSenha, setMostrarSenha] = useState(false);
+
+  useEffect(() => {
     try {
-      const chegouPorLink = window.location.hash.includes('type=magiclink') || window.location.hash.includes('type=signup') || window.sessionStorage.getItem('english_ai_chegada_link') === '1';
-      return chegouPorLink && window.localStorage.getItem('english_ai_senha_ok') !== '1';
-    } catch { return false; }
-  });
+      if (!profile?.id) return;
+      const chave = 'english_ai_precisa_senha_' + profile.id;
+      if (window.sessionStorage.getItem('english_ai_chegada_link') === '1') {
+        window.localStorage.setItem(chave, '1');
+        window.sessionStorage.removeItem('english_ai_chegada_link');
+      }
+      setMostrarSenha(window.localStorage.getItem(chave) === '1');
+    } catch { /* ignora */ }
+  }, [profile?.id]);
 
   function toggleTheme() {
     const next = theme === 'dark' ? 'light' : 'dark';
@@ -291,7 +298,7 @@ export default function App() {
     );
   }
 
-  if (mostrarSenha) return <SetPassword onDone={() => { try { window.sessionStorage.removeItem('english_ai_chegada_link'); } catch { /* ignora */ } setMostrarSenha(false); }} />;
+  if (mostrarSenha) return <SetPassword userId={profile?.id} onDone={() => { try { window.localStorage.removeItem('english_ai_precisa_senha_' + profile?.id); } catch { /* ignora */ } setMostrarSenha(false); }} />;
 
   return (
     <div className="min-h-full">

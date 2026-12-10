@@ -3,7 +3,7 @@ import { KeyRound, Loader2, CheckCircle2, X } from 'lucide-react';
 import { Button, Card } from './ui.jsx';
 import { supabase } from '../lib/supabase.js';
 
-export default function SetPassword({ onDone }) {
+export default function SetPassword({ onDone, userId }) {
   const [senha, setSenha] = useState('');
   const [confirma, setConfirma] = useState('');
   const [carregando, setCarregando] = useState(false);
@@ -21,7 +21,10 @@ export default function SetPassword({ onDone }) {
     setCarregando(false);
 
     if (error) { setErro(error.message); return; }
-    try { window.localStorage.setItem('english_ai_senha_ok', '1'); } catch { /* ignora */ }
+    try {
+      window.localStorage.setItem('english_ai_senha_ok', '1');
+      if (userId) window.localStorage.removeItem('english_ai_precisa_senha_' + userId);
+    } catch { /* ignora */ }
     setOk(true);
     setTimeout(() => onDone?.(), 1600);
   }

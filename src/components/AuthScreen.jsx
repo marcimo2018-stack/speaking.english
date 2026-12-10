@@ -1,5 +1,6 @@
 import { supabase } from '../lib/supabase.js';
 import MagicLink from './MagicLink.jsx';
+import ForgotPassword from './ForgotPassword.jsx';
 import { useState } from 'react';
 import { GraduationCap, Mail, Lock, Sparkles } from 'lucide-react';
 import {
@@ -121,6 +122,7 @@ export default function AuthScreen({ onProfile, onGuest }) {
           )}
 
                 <MagicLink />
+      <ForgotPassword />
 
       <div className="my-4 flex items-center gap-3 text-xs font-bold text-slate-400">
         <span className="h-px flex-1 bg-slate-200" />
