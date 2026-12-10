@@ -81,6 +81,7 @@ function exploreKey(profileId) {
 }
 
 import ErrorBoundary from './components/ErrorBoundary.jsx';
+import SetPassword from './components/SetPassword.jsx';
 
 export default function App() {
   const [profile, setProfile] = useState(null);
@@ -99,6 +100,12 @@ export default function App() {
   const [screen, setScreen] = useState('home');
   const [theme, setTheme] = useState(() => initTheme());
   const [isAdmin, setIsAdmin] = useState(false);
+  const [mostrarSenha, setMostrarSenha] = useState(() => {
+    try {
+      const chegouPorLink = window.location.hash.includes('type=magiclink') || window.location.hash.includes('type=signup');
+      return chegouPorLink && window.localStorage.getItem('english_ai_senha_ok') !== '1';
+    } catch { return false; }
+  });
 
   function toggleTheme() {
     const next = theme === 'dark' ? 'light' : 'dark';
@@ -431,6 +438,8 @@ export default function App() {
         )}
       </ErrorBoundary>
       </main>
+      {mostrarSenha && <SetPassword onDone={() => setMostrarSenha(false)} />}
+
       {screen !== 'home' && (
         <button
           onClick={() => setScreen('home')}
