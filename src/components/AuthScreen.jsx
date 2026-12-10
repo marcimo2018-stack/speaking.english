@@ -1,3 +1,4 @@
+import { supabase } from '../lib/supabase.js';
 import { useState } from 'react';
 import { GraduationCap, Mail, Lock, Sparkles } from 'lucide-react';
 import {
