@@ -1,7 +1,7 @@
 # HANDOFF - CONTINUAR COM QUALQUER IA
 
-Gerado automaticamente em 2026-12-08 23:19
-Branch: main | Ultimo commit: 44d5815 2026-12-08 Kit atualizado automaticamente em 2026-12-08 03:20
+Gerado automaticamente em 2026-12-09 21:49
+Branch: main | Ultimo commit: 13550c5 2026-12-09 Aluno escolhe voz masculina ou feminina; gerador Kokoro com duas vozes
 
 ## 1. O que enviar para a nova IA
 

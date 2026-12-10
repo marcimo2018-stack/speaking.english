@@ -1,9 +1,9 @@
 # DOCUMENTACAO TECNICA - ENGLISH AI
 
 Gerada automaticamente por scripts/atualizar-kit.ps1
-Data: 2026-12-08 23:19
+Data: 2026-12-09 21:49
 Branch: main
-Ultimo commit: 44d5815 2026-12-08 Kit atualizado automaticamente em 2026-12-08 03:20
+Ultimo commit: 13550c5 2026-12-09 Aluno escolhe voz masculina ou feminina; gerador Kokoro com duas vozes
 
 # BASE DE CONHECIMENTO - ENGLISH AI
 
@@ -162,14 +162,23 @@ scripts\dados-exercicios\c2.mjs
 scripts\definir-ia.mjs
 scripts\diag-ia.mjs
 scripts\generate-icons.mjs
+scripts\gerar-audios.mjs
+scripts\gerar-audios-kokoro.mjs
 scripts\gerar-aulas.mjs
 scripts\gerar-exercicios.mjs
 scripts\gerar-zip-handoff.ps1
+scripts\kokoro-local.mjs
 scripts\lib-gerador.mjs
+scripts\listar-gemini.mjs
 scripts\sincronizar-tudo.ps1
+scripts\sondar-qwen-tts.mjs
+scripts\sondar-tts.mjs
 scripts\sql-base.sql
+scripts\status-audios.mjs
 scripts\testar-ia.mjs
+scripts\testar-kokoro.mjs
 scripts\testar-provedor.mjs
+scripts\testar-tts-gemini.mjs
 src
 src\App.css
 src\App.jsx
@@ -204,6 +213,7 @@ src\lib\supabase.js
 src\lib\theme.js
 src\lib\tutor.js
 src\lib\utils.js
+src\lib\voz.js
 src\main.jsx
 supabase
 supabase\.temp
@@ -230,6 +240,7 @@ supabase\019-ai-rpc-fix.sql
 supabase\020-ai-runtime-config.sql
 supabase\021-ai-config-write.sql
 supabase\022-admin-write.sql
+supabase\023-bucket-audios.sql
 supabase\functions
 supabase\functions\_shared
 supabase\functions\_shared\ai.ts
@@ -244,6 +255,8 @@ supabase\functions\evaluate-pronunciation\index.ts
 supabase\functions\tutor
 supabase\functions\tutor\index.ts
 supabase\gerados
+supabase\gerados\audios-cache.json
+supabase\gerados\audios-falhas.json
 supabase\gerados\aulas-a1-parte1.sql
 supabase\gerados\aulas-backup.json
 supabase\gerados\aulas-falhas.json
@@ -272,6 +285,13 @@ supabase\gerados\exercicios-c1-parte1.sql
 supabase\gerados\exercicios-c1-parte2.sql
 supabase\gerados\exercicios-c2-parte1.sql
 supabase\gerados\exercicios-c2-parte2.sql
+supabase\gerados\kokoro-af_bella.wav
+supabase\gerados\kokoro-af_heart.wav
+supabase\gerados\kokoro-am_adam.wav
+supabase\gerados\kokoro-bf_emma.wav
+supabase\gerados\tts-gemini_3_8_flash_tts-Charon.wav
+supabase\gerados\tts-gemini_3_8_flash_tts-Kore.wav
+supabase\gerados\tts-gemini_3_8_flash_tts-Puck.wav
 supabase\TEMPLATE-novo-conteudo.sql
 vite.config.js
 
@@ -279,7 +299,7 @@ vite.config.js
 ANEXO B - DEPENDENCIAS (automatico)
 ============================================================
 
-dependencies: @dnd-kit/core ^6.3.1, @dnd-kit/sortable ^10.0.0, @dnd-kit/utilities ^3.2.2, @google/genai ^3.7.0, @supabase/supabase-js ^2.120.0, lucide-react ^1.88.0, react ^19.3.1, react-dom ^19.3.1
+dependencies: @dnd-kit/core ^6.3.1, @dnd-kit/sortable ^10.0.0, @dnd-kit/utilities ^3.2.2, @google/genai ^3.7.0, @supabase/supabase-js ^2.120.0, kokoro-js ^1.2.1, lucide-react ^1.88.0, react ^19.3.1, react-dom ^19.3.1
 devDependencies: @tailwindcss/vite ^4.3.5, @types/react ^19.3.0, @types/react-dom ^19.3.0, @vitejs/plugin-react ^6.3.0, oxlint ^1.94.0, tailwindcss ^4.3.5, vite ^8.4.0, vite-plugin-pwa ^2.0.0
 
 ============================================================
@@ -317,12 +337,16 @@ ANEXO D - ARQUIVOS SQL DE CONTEUDO
 020-ai-runtime-config.sql
 021-ai-config-write.sql
 022-admin-write.sql
+023-bucket-audios.sql
 TEMPLATE-novo-conteudo.sql
 
 ============================================================
 ANEXO E - HISTORICO GIT (ultimos 25 commits)
 ============================================================
 
+13550c5 Aluno escolhe voz masculina ou feminina; gerador Kokoro com duas vozes
+f374116 Audio fixo: bucket, gerador TTS e player com audio_url
+22302eb Kit atualizado automaticamente em 2026-12-08 23:19
 44d5815 Kit atualizado automaticamente em 2026-12-08 03:20
 869f8cb Geracao de aulas e exercicios lendo com login do usuario
 3d9e210 Admin: buscar modelos do provedor e escolher em lista
@@ -345,9 +369,6 @@ e671aa0 Kit atualizado automaticamente em 2026-12-07 23:59
 2780c9f Kit atualizado automaticamente em 2026-12-07 23:44
 90db576 Kit atualizado automaticamente em 2026-12-07 23:42
 2a8f172 Kit atualizado automaticamente em 2026-12-07 23:40
-747d1cd Kit atualizado automaticamente em 2026-12-07 23:38
-de34e13 Kit atualizado automaticamente em 2026-12-07 23:36
-445ddd6 Kit atualizado automaticamente em 2026-12-07 23:35
 
 ============================================================
 ANEXO F - ESTADO ATUAL E PROXIMAS TAREFAS

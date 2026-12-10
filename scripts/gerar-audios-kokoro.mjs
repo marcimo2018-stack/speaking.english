@@ -17,7 +17,6 @@ for (const l of readFileSync(join(root, '.env'), 'utf8').split(/\r?\n/)) {
 
 const SUPA = env.VITE_SUPABASE_URL;
 const ANON = env.VITE_SUPABASE_ANON_KEY;
-
 const vozF = process.env.KOKORO_VOZ_F || 'af_heart';
 const vozM = process.env.KOKORO_VOZ_M || 'am_adam';
 const vozes = [{ chave: 'f', nome: vozF }, { chave: 'm', nome: vozM }];
@@ -37,28 +36,44 @@ const db = createClient(SUPA, ANON);
 const login = await db.auth.signInWithPassword({ email, password: senha });
 if (login.error) { console.log('Login falhou: ' + login.error.message); process.exit(1); }
 
+const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
+const hashDe = (t) => createHash('sha1').update(String(t).toLowerCase().trim()).digest('hex').slice(0, 20);
+
+async function subir(nome, buffer) {
+  let ultimo = '';
+  for (let t = 1; t <= 5; t += 1) {
+    const { error } = await db.storage.from('audios').upload(nome, new Blob([buffer], { type: 'audio/wav' }), { contentType: 'audio/wav', upsert: true });
+    if (!error) return db.storage.from('audios').getPublicUrl(nome).data.publicUrl;
+    ultimo = error.message;
+    await dormir(1500 * t);
+  }
+  throw new Error('upload: ' + ultimo);
+}
+
+async function atualizarEx(id, novo) {
+  let ultimo = '';
+  for (let t = 1; t <= 5; t += 1) {
+    const { error } = await db.from('exercises').update({ data: novo }).eq('id', id);
+    if (!error) return;
+    ultimo = error.message;
+    await dormir(1500 * t);
+  }
+  throw new Error('exercicio: ' + ultimo);
+}
+
 console.log('Login OK | feminina ' + vozF + ' | masculina ' + vozM);
 console.log('Carregando modelo...');
 await criarTts();
 console.log('Modelo pronto.');
 
-const hashDe = (t) => createHash('sha1').update(String(t).toLowerCase().trim()).digest('hex').slice(0, 20);
-const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
-
-async function subir(nome, buffer) {
-  const { error } = await db.storage.from('audios').upload(nome, new Blob([buffer], { type: 'audio/wav' }), { contentType: 'audio/wav', upsert: true });
-  if (error) throw new Error('upload: ' + error.message);
-  return db.storage.from('audios').getPublicUrl(nome).data.publicUrl;
-}
-
-console.log('Gerando amostras para o seletor...');
+console.log('Gerando amostras...');
 for (const v of vozes) {
   try {
     const buf = await gerarWav('Hello, how are you today?', v.nome);
     await subir('amostra-' + v.chave + '.wav', buf);
     console.log('  amostra-' + v.chave + '.wav OK');
   } catch (e) {
-    console.log('  amostra ' + v.chave + ' falhou: ' + e.message);
+    console.log('  amostra ' + v.chave + ' falhou: ' + String(e.message).slice(0, 80));
   }
 }
 
@@ -107,9 +122,7 @@ for (const [h, info] of itens) {
     }
 
     for (const ex of info.exercicios) {
-      const novo = { ...ex.data, ...urls, audio_url: urls.audio_url_f };
-      const { error: upEx } = await db.from('exercises').update({ data: novo }).eq('id', ex.id);
-      if (upEx) throw new Error('exercicio: ' + upEx.message);
+      await atualizarEx(ex.id, { ...ex.data, ...urls, audio_url: urls.audio_url_f });
     }
 
     feitas += 1;
