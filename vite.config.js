@@ -19,8 +19,8 @@ export default defineConfig({
       ],
       manifest: {
         id: '/',
-        name: 'English AI',
-        short_name: 'English AI',
+        name: 'Speaking English',
+        short_name: 'Speaking English',
         description: 'Aprenda inglês com exercícios interativos, ditado e avaliação de pronúncia com IA.',
         lang: 'pt-BR',
         start_url: '/',
@@ -62,7 +62,7 @@ export default defineConfig({
           urlPattern: ({ url }) => url.pathname.includes('/storage/v1/object/public/audios/'),
           handler: 'CacheFirst',
           options: {
-            cacheName: 'audios-v1',
+            cachename: 'Speaking English',
             expiration: { maxEntries: 2500, maxAgeSeconds: 60 * 60 * 24 * 60 },
             cacheableResponse: { statuses: [0, 200] }
           }
@@ -70,7 +70,7 @@ export default defineConfig({
         {
           urlPattern: ({ url }) => url.pathname.endsWith('/conteudo.json'),
           handler: 'StaleWhileRevalidate',
-          options: { cacheName: 'conteudo-v1' }
+          options: { cachename: 'Speaking English' }
         }
       ],      navigateFallback: '/index.html',
         cleanupOutdatedCaches: true,

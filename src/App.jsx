@@ -266,7 +266,7 @@ export default function App() {
       <div className="flex min-h-full items-center justify-center">
         <div className="flex flex-col items-center gap-3 text-slate-600">
           <Loader2 className="animate-spin" size={32} />
-          <p className="font-medium">Carregando English AI...</p>
+          <p className="font-medium">Carregando Speaking English...</p>
         </div>
       </div>
     );
@@ -287,10 +287,10 @@ export default function App() {
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-2 px-4 py-3">
           <button className="flex items-center gap-2 text-left" onClick={goHome}>
             <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-600 to-violet-600 text-white shadow-sm">
-              <GraduationCap size={20} />
+              <img src="/logo-bandeiras.svg" alt="Speaking English" className="h-8 w-8 rounded-xl" />
             </span>
             <span className="hidden sm:block">
-              <span className="block text-base font-extrabold leading-5 text-slate-900">English AI</span>
+              <span className="block text-base font-extrabold leading-5 text-slate-900">Speaking English</span>
               <span className="block text-xs font-medium text-slate-500">
                 {profile.is_guest ? 'Modo visitante' : profile.email}
               </span>

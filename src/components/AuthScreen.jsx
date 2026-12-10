@@ -62,9 +62,9 @@ export default function AuthScreen({ onProfile, onGuest }) {
       <div className="w-full max-w-md">
         <div className="mb-6 flex flex-col items-center text-center">
           <span className="mb-3 flex h-16 w-16 items-center justify-center rounded-[1.4rem] bg-blue-600 text-white shadow-lg">
-            <GraduationCap size={30} />
+            <img src="/logo-bandeiras.svg" alt="Speaking English" className="h-8 w-8 rounded-xl" />
           </span>
-          <h1 className="text-3xl font-extrabold text-slate-900">English AI</h1>
+          <h1 className="text-3xl font-extrabold text-slate-900">Speaking English</h1>
           <p className="mt-2 max-w-sm text-sm text-slate-600">
             Aprenda inglês com gramática simples, conversação prática, ditado e avaliação de pronúncia com IA.
           </p>

@@ -348,7 +348,7 @@ export default function SettingsScreen({
         </div>
 
         <div className="mt-3 space-y-1 text-sm text-slate-600">
-          <p><strong>App:</strong> English AI (PWA)</p>
+          <p><strong>App:</strong> Speaking English (PWA)</p>
           <p><strong>Currículo:</strong> A1, A2, B1, B2, C1, C2</p>
           <p><strong>Domínio de lição:</strong> média das últimas 3 tentativas ≥ 80%</p>
           <p><strong>Revisão:</strong> 90%+ em 7 dias, 80%+ em 3, 60%+ em 1, abaixo hoje</p>

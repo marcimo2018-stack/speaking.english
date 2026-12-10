@@ -62,7 +62,7 @@ export async function importContent(payload) {
   ensure();
 
   if (!payload || payload.kind !== 'content-backup') {
-    throw new Error('Arquivo inválido: não é um backup de conteúdo do English AI.');
+    throw new Error('Arquivo inválido: não é um backup de conteúdo do Speaking English.');
   }
 
   const modules = Array.isArray(payload.modules) ? payload.modules : [];
