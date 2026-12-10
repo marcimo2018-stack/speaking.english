@@ -343,6 +343,15 @@ export default function App() {
       </header>
 
       <main className="mx-auto w-full max-w-6xl px-4 pb-16 pt-4">
+      {screen === 'exercise' && (
+        <div className="mb-4">
+          <Button variant="ghost" size="sm" onClick={() => setScreen('home')}>
+            Sair para o menu
+          </Button>
+        </div>
+      )}
+
+      <ErrorBoundary onHome={() => setScreen('home')}>
         {modulesLoading ? (
           <div className="flex min-h-[50vh] items-center justify-center">
             <div className="flex flex-col items-center gap-3 text-slate-600">
@@ -417,7 +426,7 @@ export default function App() {
             onSelectLesson={handleSelectLesson}
           />
         )}
-        </ErrorBoundary>
+      </ErrorBoundary>
       </main>
     </div>
   );
