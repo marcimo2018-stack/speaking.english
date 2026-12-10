@@ -10,8 +10,8 @@ import {
   Repeat,
   Settings,
   Sun,
-  Moon
-  Home,
+  Moon,
+  Home
 } from 'lucide-react';
 import {
   isSupabaseConfigured,
