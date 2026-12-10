@@ -389,7 +389,7 @@ export default function App() {
             onBack={goHome}
           />
         ) : exercise ? (
-          <ExercisePlayer
+          <ExercisePlayer key={currentExercise.id} 
             exercise={exercise}
             lessonTitle={selectedLesson.title}
             hasNext={exerciseIndex < selectedLesson.exercises.length - 1}
@@ -417,6 +417,7 @@ export default function App() {
             onSelectLesson={handleSelectLesson}
           />
         )}
+        </ErrorBoundary>
       </main>
     </div>
   );
