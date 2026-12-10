@@ -71,7 +71,7 @@ export default function HomeScreen({
 
         {proxima && (
           <button
-            onClick={() => onSelectLesson(proxima)}
+            onClick={() => onSelectLesson(proxima.id)}
             className="mt-4 flex w-full items-center justify-between gap-3 rounded-2xl bg-white px-4 py-3 text-left text-slate-900 shadow active:scale-[0.99]"
           >
             <span className="min-w-0">
@@ -160,7 +160,7 @@ export default function HomeScreen({
                     return (
                       <button
                         key={l.id}
-                        onClick={() => { console.log("CLIQUE aula", l.id, typeof onSelectLesson); if (typeof onSelectLesson === "function") onSelectLesson(l); else window.alert("Handler de abertura ausente"); }}
+                        onClick={() => onSelectLesson(l.id)}
                         className={cn(
                           'flex w-full items-center gap-3 px-4 py-4 text-left transition',
                           liberada ? 'active:bg-slate-50 dark:active:bg-slate-800' : 'opacity-50'
