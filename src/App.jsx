@@ -79,6 +79,8 @@ function exploreKey(profileId) {
   return 'english_ai_explore_' + profileId;
 }
 
+import ErrorBoundary from './components/ErrorBoundary.jsx';
+
 export default function App() {
   const [profile, setProfile] = useState(null);
   const [authLoading, setAuthLoading] = useState(true);
