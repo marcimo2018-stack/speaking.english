@@ -174,7 +174,7 @@ export default function SettingsScreen({
         </Card>
       )}
 
-      <Card className="mt-4 p-5">
+      {isAdmin && (<Card className="mt-4 p-5">
         <div className="flex items-center gap-2">
           <Download size={18} className="text-blue-600" />
           <h2 className="text-lg font-extrabold text-slate-900">Backup e dados</h2>
@@ -216,7 +216,7 @@ export default function SettingsScreen({
         <p className="mt-3 text-xs text-slate-400">
           A importação atualiza itens existentes pelo ID e cria os novos. Nada é apagado.
         </p>
-      </Card>
+      </Card>)}
 
       <Card className="mt-4 p-5">
         <div className="flex items-center gap-2">

@@ -102,7 +102,7 @@ export default function App() {
   const [isAdmin, setIsAdmin] = useState(false);
   const [mostrarSenha, setMostrarSenha] = useState(() => {
     try {
-      const chegouPorLink = window.location.hash.includes('type=magiclink') || window.location.hash.includes('type=signup');
+      const chegouPorLink = window.location.hash.includes('type=magiclink') || window.location.hash.includes('type=signup') || window.sessionStorage.getItem('english_ai_chegada_link') === '1';
       return chegouPorLink && window.localStorage.getItem('english_ai_senha_ok') !== '1';
     } catch { return false; }
   });
@@ -291,6 +291,8 @@ export default function App() {
     );
   }
 
+  if (mostrarSenha) return <SetPassword onDone={() => { try { window.sessionStorage.removeItem('english_ai_chegada_link'); } catch { /* ignora */ } setMostrarSenha(false); }} />;
+
   return (
     <div className="min-h-full">
       <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur">
@@ -438,8 +440,6 @@ export default function App() {
         )}
       </ErrorBoundary>
       </main>
-      {mostrarSenha && <SetPassword onDone={() => setMostrarSenha(false)} />}
-
       {screen !== 'home' && (
         <button
           onClick={() => setScreen('home')}

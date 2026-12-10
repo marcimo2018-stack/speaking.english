@@ -11,6 +11,12 @@ export const isSupabaseConfigured = Boolean(
   !String(supabaseAnonKey).includes('COLE')
 );
 
+try {
+  const h = window.location.hash || '';
+  if (h.includes('type=magiclink') || h.includes('type=signup') || h.includes('type=recovery')) {
+    window.sessionStorage.setItem('english_ai_chegada_link', '1');
+  }
+} catch { /* ignora */ }
 export const supabase = isSupabaseConfigured
   ? createClient(supabaseUrl, supabaseAnonKey, {
       auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
