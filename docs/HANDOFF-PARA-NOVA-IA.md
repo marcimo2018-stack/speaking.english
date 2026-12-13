@@ -1,7 +1,7 @@
 # HANDOFF - CONTINUAR COM QUALQUER IA
 
-Gerado automaticamente em 2026-12-09 21:49
-Branch: main | Ultimo commit: 13550c5 2026-12-09 Aluno escolhe voz masculina ou feminina; gerador Kokoro com duas vozes
+Gerado automaticamente em 2026-12-13 02:23
+Branch: main | Ultimo commit: 610e572 2026-12-13 Trilha Conversacao Real completa A1-B2
 
 ## 1. O que enviar para a nova IA
 
@@ -36,43 +36,72 @@ Ao fechar cada bloco: rodar scripts/atualizar-kit.ps1.
 
 ## 3. Estado atual
 
-# ESTADO DO PROJETO
+# ESTADO DO PROJETO â€” Speaking English
 
-## Sistema funcionando
-- Escada CEFR completa A1-C2 (60 licoes) + conversacao A1/A2 (4) = 64 licoes
-- Volume de exercicios ampliado por gerador (1692 gerados)
-- Pronuncia: WAV 16kHz + JSON estruturado + retry/fallback
-- Tutor IA via Edge Function (chave protegida)
-- Revisao espacada, estatisticas, conquistas
-- Modo exploracao, nivel CEFR manual
-- Painel admin de conteudo (CRUD sem SQL)
-- Backup: exportar/importar conteudo JSON e progresso CSV
-
-## Gerador de exercicios
-- Motor: scripts/gerar-exercicios.mjs
-- Helpers: scripts/lib-gerador.mjs
-- Bancos: scripts/dados-exercicios/{a1,a2,b1,b2,c1,c2}.mjs
-- Saida: supabase/gerados/exercicios-<nivel>-parteN.sql
-- IDs deterministicos (sha1) -> rodar de novo nao duplica
-- Comandos:
-    node scripts/gerar-exercicios.mjs --todos --por-licao 15
-    node scripts/gerar-exercicios.mjs --nivel a1 --por-licao 30 --inicio 26
-    node scripts/gerar-exercicios.mjs --todos --dry-run
-
-## Projeto oficial
-- Supabase: lkaftlnzvehgtgfytawd
-- Vercel: speaking-english
+## Identidade
+- Nome: Speaking English | logo bandeiras EUA+UK
 - URL: https://speaking-english-psi.vercel.app
+- Supabase: lkaftlnzvehgtgfytawd | GitHub: marcimo2018-stack/speaking.english
 - Admin: marcimo2018@gmail.com
 
-## Tarefa atual
-- Ampliar bancos de frases (mais variedade) ou dominio proprio
+## Conteudo
+- 64 licoes de gramatica A1-C2 com aula profunda
+- Trilha Conversacao Real: A1 (24), A2 (16), B1 (16), B2 (16) licoes
+- Exercicios: gramatica ~1700 + conversacao ~256
+- Audio neural duplo (af_heart / am_adam) no Storage, cache 60 dias
+- Conversacao: dialogos, contracoe livro x fala, reducoes, frases prontas, shadowing, transformacao
 
-## Avisos para a proxima IA
-- NUNCA usar $home, $profile, $host, $input, $pwd como variavel de conteudo no PowerShell
-- Gravar codigo com [System.IO.File]::WriteAllText + UTF8Encoding($false), caminho absoluto
-- Blocos grandes devem ser divididos; verificar primeira linha apos gravar
-- RLS: escrita em conteudo apenas para admin_users
+## IA
+- Config em ai_runtime_config (cifrado; escrita so admin)
+- Tutor e geracao: chave Alibaba (qwen3.8-flash)
+- Correcao de fala: Gemini do servidor
+- Ditado/referencia: audio fixo sem IA
+
+## Auth
+- E-mail+senha, link magico, recuperacao de senha
+- Tela obrigatoria de definir senha apos link (flag por usuario)
+- Google OAuth criado no Cloud mas NAO habilitado (dominio vercel.app nao autorizavel)
+- SMTP proprio Gmail configurado (30 emails/hora)
+
+## UX
+- Tema claro/escuro, home mobile com acordeao/chips/busca
+- Botao flutuante Inicio, voltar ao inicio em todas as telas
+- Botao "Nao posso falar agora" pula questao de fala
+- Cartao Instalar aplicativo (PWA)
+- Backup/export so para admin
+
+## Offline e Android
+- public/conteudo.json embutido; progresso espelhado
+- Capacitor APK debug via scripts/build-android.ps1
+
+## Scripts
+- atualizar-kit | sincronizar-tudo | exportar-conteudo | backup-total
+- gerar-exercicios | gerar-aulas | gerar-conversacao | gerar-audios-kokoro
+- status-audios | build-android | configurar-urls | configurar-smtp | configurar-google
+- testar-tutor | testar-google | testar-provedor | gerar-icones
+
+## Licoes aprendidas (NAO repetir)
+- NUNCA $home/$profile/$host/$input/$pwd como variavel de conteudo
+- WriteAllText + UTF8Encoding($false), caminho absoluto
+- if/else na mesma linha ou Replace duplo
+- NAO reescrever vite.config sem plugin tailwindcss
+- NAO inserir key com variavel inexistente
+- HomeScreen chama onSelectLesson(l.id)
+- SQL: campos com apostrofo usam dollar-quoting
+- Regex em JSX quebra: preferir reescrever arquivo inteiro
+- NAO depender de service role nem RPC
+
+## Pendencias
+- Trocar senha do app e revogar chaves expostas no chat
+- Dominio proprio para publicar Google OAuth
+- Versao assinada Play Store
+- Roleplay com tutor (proximo bloco)
+
+## Proxima fila
+- Roleplay de conversacao com tutor
+- Mais exercicios por licao de conversacao
+- Icones PNG/splash finais
+- Dominio proprio
 
 ## 4. Ritual de fechamento de sessao
 
