@@ -82,6 +82,7 @@ function exploreKey(profileId) {
 
 import ErrorBoundary from './components/ErrorBoundary.jsx';
 import SetPassword from './components/SetPassword.jsx';
+import RoleplayScreen from './components/RoleplayScreen.jsx';
 
 export default function App() {
   const [profile, setProfile] = useState(null);
@@ -409,6 +410,8 @@ export default function App() {
             currentLesson={selectedLesson}
             onBack={goHome}
           />
+        ) : screen === 'roleplay' ? (
+          <RoleplayScreen onBack={() => setScreen('home')} profile={profile} learningState={learningState} />
         ) : screen === 'stats' ? (
           <StatsScreen
             modules={modules}
@@ -444,6 +447,7 @@ export default function App() {
             exploreMode={isAdmin || exploreMode}
             isAdmin={isAdmin}
             onSelectLesson={handleSelectLesson}
+            onRoleplay={() => setScreen('roleplay')}
           />
         )}
       </ErrorBoundary>
