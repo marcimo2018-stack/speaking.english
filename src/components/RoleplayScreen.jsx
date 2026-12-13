@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Mic, Send, Loader2, Volume2, Square, MessagesSquare } from 'lucide-react';
 import { Button, Card, Badge, Alert } from './ui.jsx';
 import { supabase } from '../lib/supabase.js';
-import { blobToWav, speakEnglish } from '../lib/googleAI.js';
+import { speakEnglish } from '../lib/googleAI.js';
 import { cn } from '../lib/utils.js';
 
 const CENARIOS = [
@@ -18,6 +18,43 @@ const CENARIOS = [
   { id: 'smalltalk', titulo: 'Small talk', desc: 'Conversa informal com colegas', nivel: 'b1' }
 ];
 
+async function blobToWav(blob) {
+  const array = await blob.arrayBuffer();
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  const decoded = await ctx.decodeAudioData(array);
+  ctx.close();
+
+  const taxa = 16000;
+  const offline = new OfflineAudioContext(1, Math.ceil(decoded.duration * taxa), taxa);
+  const src = offline.createBufferSource();
+  src.buffer = decoded;
+  src.connect(offline.destination);
+  src.start();
+  const render = await offline.startRendering();
+  const pcm = render.getChannelData(0);
+
+  const buffer = new ArrayBuffer(44 + pcm.length * 2);
+  const view = new DataView(buffer);
+  const escreve = (off, s) => { for (let i = 0; i < s.length; i += 1) view.setUint8(off + i, s.charCodeAt(i)); };
+  escreve(0, 'RIFF');
+  view.setUint32(4, 36 + pcm.length * 2, true);
+  escreve(8, 'WAVE');
+  escreve(12, 'fmt ');
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, 1, true);
+  view.setUint32(24, taxa, true);
+  view.setUint32(28, taxa * 2, true);
+  view.setUint16(32, 2, true);
+  view.setUint16(34, 16, true);
+  escreve(36, 'data');
+  view.setUint32(40, pcm.length * 2, true);
+  for (let i = 0; i < pcm.length; i += 1) {
+    const s = Math.max(-1, Math.min(1, pcm[i]));
+    view.setInt16(44 + i * 2, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+  }
+  return new Blob([buffer], { type: 'audio/wav' });
+}
 function paraBase64(blob) {
   return new Promise((resolve, reject) => {
     const r = new FileReader();
