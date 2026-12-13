@@ -19,7 +19,7 @@ import {
   evaluatePronunciation
 } from '../../lib/googleAI.js';
 
-export default function PronunciationExercise({ exercise, onFinish }, onSkip) {
+export default function PronunciationExercise({ exercise, onFinish, onSkip }) {
   const data = exercise.data ?? {};
 
   const [status, setStatus] = useState('idle');
@@ -308,6 +308,14 @@ export default function PronunciationExercise({ exercise, onFinish }, onSkip) {
           <ArrowRight size={18} />
         </Button>
       </div>
+
+      <button
+        type="button"
+        onClick={() => onSkip?.()}
+        className="mt-4 w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm font-extrabold text-slate-600 transition hover:bg-slate-50 active:scale-[0.99]"
+      >
+        Não posso falar agora — pular esta questão
+      </button>
     </Card>
   );
 }

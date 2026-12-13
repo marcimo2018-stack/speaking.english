@@ -28,6 +28,7 @@ export default function ExercisePlayer({
   hasNext,
   onBack,
   onNext,
+  onSkip,
   saveProgress
 }) {
   const [saving, setSaving] = useState(false);
@@ -165,7 +166,7 @@ export default function ExercisePlayer({
         )}
 
         {exercise.type === 'pronunciation' && (
-          <PronunciationExercise key={attemptKey} exercise={exercise} onFinish={handleFinish} />
+          <PronunciationExercise key={attemptKey} exercise={exercise} onFinish={handleFinish} onSkip={onSkip} />
         )}
       </div>
     </div>
