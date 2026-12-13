@@ -145,6 +145,71 @@ export default function AulaRica({ conteudo, onConcluir }) {
         </Secao>
       )}
 
+      {c.dialogos?.length > 0 && (
+        <Secao icone={Languages} titulo="Diálogo da situação" cor="text-blue-600" contagem={c.dialogos.length}>
+          <div className="space-y-4">
+            {c.dialogos.map((d, i) => (
+              <div key={i} className="rounded-2xl border border-slate-200 p-4">
+                <Badge className="bg-blue-50 text-blue-700">{d.contexto}</Badge>
+                <div className="mt-3 space-y-2">
+                  {(d.linhas ?? []).map((l, j) => (
+                    <div key={j} className="flex gap-2">
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-slate-100 text-xs font-extrabold text-slate-600">{l.quem}</span>
+                      <div>
+                        <p className="aula-exemplo-en">{l.en}</p>
+                        <p className="aula-exemplo-pt">{l.pt}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </Secao>
+      )}
+
+      {c.contracoes?.length > 0 && (
+        <Secao icone={GitCompare} titulo="Contrações: livro × fala" cor="text-violet-600" contagem={c.contracoes.length}>
+          <div className="overflow-x-auto">
+            <table className="aula-tabela">
+              <thead><tr><th>Livro</th><th>Fala real</th><th>Português</th></tr></thead>
+              <tbody>
+                {c.contracoes.map((x, i) => (
+                  <tr key={i}><td className="text-slate-500">{x.full}</td><td className="font-extrabold text-violet-700">{x.natural}</td><td>{x.pt}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Secao>
+      )}
+
+      {c.reducoes?.length > 0 && (
+        <Secao icone={Volume2} titulo="Fala reduzida (nativos dizem assim)" cor="text-rose-600" contagem={c.reducoes.length}>
+          <div className="overflow-x-auto">
+            <table className="aula-tabela">
+              <thead><tr><th>Forma completa</th><th>Redução</th><th>Português</th></tr></thead>
+              <tbody>
+                {c.reducoes.map((x, i) => (
+                  <tr key={i}><td className="text-slate-500">{x.full}</td><td className="font-extrabold text-rose-700">{x.reduced}</td><td>{x.pt}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Secao>
+      )}
+
+      {c.frases?.length > 0 && (
+        <Secao icone={Briefcase} titulo="Frases prontas para usar" cor="text-emerald-600" contagem={c.frases.length}>
+          <div className="space-y-2">
+            {c.frases.map((f, i) => (
+              <div key={i} className="aula-exemplo">
+                <p className="aula-exemplo-en">{f.en}</p>
+                <p className="aula-exemplo-pt">{f.pt}</p>
+              </div>
+            ))}
+          </div>
+        </Secao>
+      )}
       {c.resumo?.length > 0 && (
         <Secao icone={ListChecks} titulo="Guarde isto" cor="text-emerald-600" contagem={c.resumo.length}>
           <ol className="space-y-2">
