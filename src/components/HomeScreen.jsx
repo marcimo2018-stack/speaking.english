@@ -4,6 +4,7 @@ import {
 } from 'lucide-react';
 import { Button, Card, Badge, Alert } from './ui.jsx';
 import { getLessonProgress, isLessonMastered, cn } from '../lib/utils.js';
+import { MessagesSquare } from 'lucide-react';
 import InstallCard from './InstallCard.jsx';
 
 const NIVEIS = ['todos', 'a1', 'a2', 'b1', 'b2', 'c1', 'c2'];
@@ -16,7 +17,7 @@ function desbloqueada(modulo, indice, progressMap, livre) {
 }
 
 export default function HomeScreen({
-  modules, loading, error, progressMap, profile, learningState, exploreMode, isAdmin, onSelectLesson
+  modules, loading, error, progressMap, profile, learningState, exploreMode, isAdmin, onSelectLesson, onRoleplay
 }) {
   const [nivel, setNivel] = useState('todos');
   const [busca, setBusca] = useState('');
@@ -84,6 +85,18 @@ export default function HomeScreen({
         )}
       </Card>
 
+      <Card className="mt-4 p-4">
+        <div className="flex items-center gap-3">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-violet-50 text-violet-600">
+            <MessagesSquare size={20} />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-base font-extrabold text-slate-900">Conversação com IA</p>
+            <p className="text-xs text-slate-500">Pratique diálogos reais: a IA faz o interlocutor e você responde falando.</p>
+          </div>
+          <Button size="sm" variant="outline" onClick={() => onRoleplay?.()}>Praticar</Button>
+        </div>
+      </Card>
       <InstallCard />
 
       {error && <Alert variant="error" className="mt-4">{error}</Alert>}
