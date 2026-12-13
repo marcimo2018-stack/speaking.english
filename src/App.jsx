@@ -423,6 +423,7 @@ export default function App() {
             hasNext={exerciseIndex < selectedLesson.exercises.length - 1}
             onBack={() => setExerciseIndex(null)}
             onNext={() => setExerciseIndex((current) => current + 1)}
+          onSkip={() => setExerciseIndex((c) => (c + 1 < (selectedLesson?.exercises?.length ?? 0) ? c + 1 : null))}
             saveProgress={handleSaveProgress}
           />
         ) : selectedLesson ? (

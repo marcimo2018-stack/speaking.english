@@ -19,7 +19,7 @@ import {
   evaluatePronunciation
 } from '../../lib/googleAI.js';
 
-export default function PronunciationExercise({ exercise, onFinish }) {
+export default function PronunciationExercise({ exercise, onFinish }, onSkip) {
   const data = exercise.data ?? {};
 
   const [status, setStatus] = useState('idle');
